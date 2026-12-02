@@ -2,7 +2,10 @@
     .name = .yuku_tsrx,
     .version = "0.1.0",
     .dependencies = .{
-        .yuku = .{ .path = "../yuku" },
+        .yuku = .{
+            .url = "git+https://github.com/yuku-toolchain/yuku.git#ec7d5fc0731fb22dad3bb94f0a19d7889078b7d6",
+            .hash = "yuku-0.30.0-m6raniqxEABxyAmU54WvDmij5xOneEvDrhDaQePlqs9P",
+        },
     },
     .fingerprint = 0xc799211be0d98b71,
     .minimum_zig_version = "0.17.0",
