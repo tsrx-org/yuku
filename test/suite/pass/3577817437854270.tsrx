@@ -1,0 +1,1 @@
+keeps `<T extends>`, `<T extends/>`, and `<T extends=…>` as tags

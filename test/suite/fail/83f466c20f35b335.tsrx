@@ -1,0 +1,1 @@
+const f = <T>(...a?: number[]) => a;

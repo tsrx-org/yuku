@@ -28,21 +28,21 @@
     "build": "zig build && tsdown",
     "test": "bun run build && zig build test && bun test",
     "typecheck": "tsc",
-    "bench": "bun run build && node bench/index.ts",
+    "bench": "node bench/index.ts",
     "sync": "bun test/sync.ts",
     "prepublishOnly": "bun run build"
   },
   "devDependencies": {
-    "@tsrx/core": "0.5.5",
-    "@types/bun": "1.4.3",
-    "tinybench": "6.2.2",
-    "tsdown": "0.23.1",
+    "@tsrx/core": "0.13.0",
+    "@types/bun": "1.4.5",
+    "tinybench": "6.2.5",
+    "tsdown": "0.23.7",
     "typescript": "7.0.2"
   },
   "engines": {
     "node": ">=16.4.0"
   },
   "dependencies": {
-    "yuku": "^0.23.0"
+    "yuku": "^0.29.0"
   }
 }

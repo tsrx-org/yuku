@@ -1,0 +1,1 @@
+abstract class A { public abstract m(): void; }

@@ -6,7 +6,7 @@ pub fn build(b: *std.Build) void {
     const yuku = b.dependency("yuku", .{
         .target = target,
         .optimize = optimize,
-        .dialect = b.path("src/tsrx.zig"),
+        .dialect = b.path("src/tsrx_core.zig"),
     });
 
     const parser = yuku.module("parser");

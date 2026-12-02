@@ -1,0 +1,1 @@
+class A { static async *m() { await 1; } }

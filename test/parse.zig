@@ -12,7 +12,7 @@ test "the parser module reads TSRX into dialect nodes" {
         \\  </article>
         \\}
     ;
-    var tree = try parser.parse(testing.allocator, source, .{});
+    var tree = try parser.parse(testing.allocator, source, .{ .lang = .tsx, .dialect = true });
     defer tree.deinit();
     try testing.expectEqual(0, tree.diagnostics.items.len);
 

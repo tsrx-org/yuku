@@ -1,0 +1,1 @@
+@if ([{ f() { return @for (const y of ys) { <b /> }; } }].length)

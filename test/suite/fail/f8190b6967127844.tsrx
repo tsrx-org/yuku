@@ -1,0 +1,1 @@
+const v = <A>(<B>x); const w = <C>y;

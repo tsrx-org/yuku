@@ -1,0 +1,1 @@
+function f(q = <T>(y: T) => y, a, a): readonly string { return q; }

@@ -1,0 +1,1 @@
+const a = <div>{<T>(x: T) => x}</div>;

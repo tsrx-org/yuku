@@ -14,8 +14,7 @@ const render = (source: string) => {
   return statement.body.render;
 };
 
-const semicolonBefore = (token: string) =>
-  `Expected a semicolon or an implicit semicolon after a statement, but found '${token}'`;
+const semicolonBefore = (token: string) => `Expected ';' after the statement, but found '${token}'`;
 
 test.each([
   ["<a /> foo;", null],
@@ -27,7 +26,10 @@ test.each([
   ["function A() @{ @switch (x) { @case 1: { <a /> <b /> } } }", "TSRX2011"],
   ["function A() @{ @switch (x) { @case 1: { if (y) break; <a /> } } }", null],
   ["function A() @{ @switch (x) { @case 1: { break; } } }", "TSRX2008"],
-  ["function A() @{ @switch (x) { @case 1: { continue; } } }", "Illegal continue statement"],
+  [
+    "function A() @{ @switch (x) { @case 1: { continue; } } }",
+    "A 'continue' statement can only be used within an enclosing iteration statement",
+  ],
   [
     "function A() @{ @switch (x) { @default: { <a /> } @default: { <b /> } } }",
     "A switch statement can only have one default clause",
@@ -95,7 +97,7 @@ test("an `@for` head binds its index, and assigns to a pattern without a declara
     key: null,
   });
   const source = "function A() @{ @for (x of xs; index i) { <li>{x}{i}</li> } }";
-  const { references } = parse(source, { path: "App.tsrx", semantic: true });
+  const { references } = parse(source, { path: "App.tsrx", analyze: true });
   expect(references.map((reference) => [reference.name, reference.binding?.name ?? null])).toEqual([
     ["x", null],
     ["xs", null],

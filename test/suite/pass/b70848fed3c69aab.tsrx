@@ -1,0 +1,1 @@
+@for (const x of xs; key x) {<i />}

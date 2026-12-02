@@ -1,0 +1,1 @@
+declare function f(q = <T>(y: T) => y): readonly string;

@@ -1,0 +1,1 @@
+const a = <main><a extends b>x</a></main>;

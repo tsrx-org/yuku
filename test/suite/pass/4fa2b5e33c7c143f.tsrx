@@ -1,0 +1,1 @@
+export const f = <script>(i) => i</script>;

@@ -1,0 +1,1 @@
+ok && <style>.x { color: red; }</style>

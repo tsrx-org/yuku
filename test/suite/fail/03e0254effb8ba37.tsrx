@@ -1,0 +1,1 @@
+<div>@switch (x) { @case 1: { if (x) return; <b /> } @default: { <i /> } }</div>

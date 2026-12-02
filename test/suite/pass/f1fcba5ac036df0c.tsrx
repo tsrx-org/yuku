@@ -1,0 +1,1 @@
+interface I { m<const T>(value: T): T }

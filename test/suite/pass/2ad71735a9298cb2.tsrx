@@ -1,0 +1,1 @@
+export const App = () => <main>@if ([<div>Hello<b /></div>].length) { <p /> }</main>;

@@ -19,7 +19,7 @@ const source = `export const List = ({ items }) => @{
   }
 }`;
 
-const file = parse(source, { semantic: true });
+const file = parse(source, { analyze: true });
 
 file.program;
 file.diagnostics;
@@ -43,7 +43,7 @@ my_module.addImport("parser", tsrx.module("parser"));
 ```
 
 ```zig
-var tree = try parser.parse(allocator, source, .{});
+var tree = try parser.parse(allocator, source, .{ .lang = .tsx, .dialect = true });
 defer tree.deinit();
 ```
 

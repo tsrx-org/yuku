@@ -1,0 +1,1 @@
+async function A() @{ <p>@{await load()}</p> }

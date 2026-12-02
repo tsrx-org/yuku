@@ -1,0 +1,1 @@
+declare namespace Q { function f(): void; export { f }; }

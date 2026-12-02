@@ -1,0 +1,1 @@
+<ul>@for (const z of y) { for (;;) { return; } <li /> }</ul>

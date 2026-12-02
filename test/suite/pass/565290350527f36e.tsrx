@@ -1,0 +1,1 @@
+export const App = () => <div>@if (<b /> != null) { <p /> } after</div>;

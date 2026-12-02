@@ -1,0 +1,1 @@
+throw declare foo;

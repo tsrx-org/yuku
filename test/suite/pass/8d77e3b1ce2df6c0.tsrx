@@ -1,0 +1,1 @@
+const f = async <T extends U>(x: T) => x;

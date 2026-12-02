@@ -1,0 +1,1 @@
+@for (const a of b) { <b>{a}</b> }

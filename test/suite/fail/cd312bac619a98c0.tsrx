@@ -1,0 +1,1 @@
+const f = <T>(x, public x: T) => { const q = ; };

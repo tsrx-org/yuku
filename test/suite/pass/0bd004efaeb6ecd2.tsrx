@@ -1,0 +1,1 @@
+class A { static { const f = () => { return 1; }; } }
