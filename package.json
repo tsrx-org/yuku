@@ -5,7 +5,7 @@
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/yuku-toolchain/yuku-tsrx.git"
+    "url": "git+https://github.com/arshad-yaseen/yuku-tsrx.git"
   },
   "type": "module",
   "sideEffects": false,

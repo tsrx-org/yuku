@@ -33,7 +33,7 @@ It runs natively in Node.js 16.4 or newer, Bun, and Deno on macOS, Linux, and Wi
 ## Zig
 
 ```bash
-zig fetch --save git+https://github.com/yuku-toolchain/yuku-tsrx.git
+zig fetch --save git+https://github.com/arshad-yaseen/yuku-tsrx.git
 ```
 
 ```zig
