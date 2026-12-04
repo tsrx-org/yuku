@@ -1,0 +1,1 @@
+abstract class A { abstract m([x] = <T>(y: T) => y): void }

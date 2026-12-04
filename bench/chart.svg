@@ -4,10 +4,10 @@
     .ratio { font-size: 12px; fill: #fff }
   </style>
   <text x="86" y="11" text-anchor="end">@tsrx/yuku</text>
-  <rect x="96" y="0" width="51" height="22" rx="4" fill="#FF6B35"/>
-  <text x="155" y="11">4.8 µs</text>
+  <rect x="96" y="0" width="28" height="22" rx="4" fill="#FF6B35"/>
+  <text x="132" y="11">4.2 µs</text>
   <text x="86" y="41" text-anchor="end">@tsrx/core</text>
   <rect x="96" y="30" width="464" height="22" rx="4" fill="#3A86FF"/>
-  <text x="568" y="41">43.9 µs</text>
-  <text class="ratio" x="552" y="41" text-anchor="end">9.19×</text>
+  <text x="568" y="41">69.6 µs</text>
+  <text class="ratio" x="552" y="41" text-anchor="end">16.38×</text>
 </svg>

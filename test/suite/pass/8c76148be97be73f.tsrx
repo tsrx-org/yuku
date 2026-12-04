@@ -1,0 +1,1 @@
+export const f = <b>(i) => i</b>;

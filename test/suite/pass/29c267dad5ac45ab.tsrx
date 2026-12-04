@@ -1,0 +1,1 @@
+export const docs = "import.meta.env.platform.web";

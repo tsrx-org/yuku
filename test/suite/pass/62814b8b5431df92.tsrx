@@ -1,0 +1,1 @@
+const f = <const T = unknown>(x: T) => x;

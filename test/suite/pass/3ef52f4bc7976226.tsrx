@@ -1,0 +1,1 @@
+type O = { m<const T>(value: T): T };

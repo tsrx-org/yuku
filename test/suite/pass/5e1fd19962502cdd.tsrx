@@ -1,0 +1,1 @@
+const a = <style>.x { color: red; }</style>

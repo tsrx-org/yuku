@@ -1,0 +1,1 @@
+declare namespace A { namespace B { export { f }; function f(): void; } }

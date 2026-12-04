@@ -1,0 +1,1 @@
+for (const w of v) { if (w > 1) return true; }

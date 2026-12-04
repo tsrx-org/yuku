@@ -1,0 +1,1 @@
+function App() @{ const f = <T extends U>(x: T) => x; <b>{f}</b> }

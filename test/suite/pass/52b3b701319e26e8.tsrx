@@ -1,0 +1,1 @@
+while (ready) { f(); f(); }

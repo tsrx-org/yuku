@@ -1,0 +1,1 @@
+let f = <const T>(x: T) => x;

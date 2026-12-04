@@ -1,0 +1,1 @@
+abstract class A { protected abstract get g(): number; }

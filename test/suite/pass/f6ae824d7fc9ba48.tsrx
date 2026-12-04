@@ -1,0 +1,1 @@
+interface I { new <const T>(value: T): T }

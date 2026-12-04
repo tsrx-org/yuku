@@ -1,0 +1,1 @@
+declare module 'm' { namespace N { function f(): void; export { f }; } export { N }; }

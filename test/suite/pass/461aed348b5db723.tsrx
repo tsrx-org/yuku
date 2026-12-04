@@ -1,0 +1,1 @@
+type C = new <const T>(value: T) => T;

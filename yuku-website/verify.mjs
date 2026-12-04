@@ -59,12 +59,12 @@ try {
   await page.waitForFunction(() => /^parsed in/.test(document.getElementById('demo-status')?.textContent ?? ''), null, { timeout: 15000 })
   const status = await page.textContent('#demo-status')
   if (!status.includes('0 diagnostics')) failures.push(`home editor: ${status}`)
-  for (const tab of ['generated', 'semantic']) {
+  for (const tab of ['printed', 'semantic']) {
     await page.click(`#pg-tab-${tab}`)
     await page.waitForFunction((id) => (document.getElementById(`pg-${id}`)?.textContent ?? '').length > 0, tab)
   }
-  if (!(await page.textContent('#pg-generated')).includes('@for (const item of items; key item.id)')) {
-    failures.push('home editor: generate did not print the @for')
+  if (!(await page.textContent('#pg-printed')).includes('@for (const item of items; key item.id)')) {
+    failures.push('home editor: print did not print the @for')
   }
   if (!(await page.textContent('#pg-semantic')).includes('item')) failures.push('home editor: no binding for item')
 
@@ -85,6 +85,9 @@ try {
   await page.click('#pg-scenario-two-nodes')
   await page.click('#pg-tab-diagnostics')
   await page.waitForFunction(() => (document.getElementById('pg-diagnostics')?.textContent ?? '').includes('TSRX2011'), null, { timeout: 5000 })
+  await page.click('#pg-scenario-style')
+  await page.click('#pg-tab-ast')
+  await page.waitForFunction(() => (document.getElementById('pg-ast')?.textContent ?? '').includes('"ClassSelector"'), null, { timeout: 5000 })
   await page.close()
 } catch (error) {
   failures.push(error.message)

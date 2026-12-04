@@ -1,0 +1,1 @@
+declare class D { m(q = <T>(y: T) => y): void; constructor(public r = <U>(z: U) => z) }

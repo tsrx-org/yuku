@@ -1,0 +1,1 @@
+@if ((() => { const v = @if (c) { <b /> }; return v; })())

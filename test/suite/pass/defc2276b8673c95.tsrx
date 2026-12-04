@@ -1,0 +1,1 @@
+declare module 'm' { function f(): void; export { f }; }

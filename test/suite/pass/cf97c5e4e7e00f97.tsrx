@@ -1,0 +1,1 @@
+let f = <T extends object>(x: T) => x;

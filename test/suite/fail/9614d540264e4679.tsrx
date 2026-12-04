@@ -1,0 +1,1 @@
+class E { m(q = <T>(y: T) => y): void; m() {} }

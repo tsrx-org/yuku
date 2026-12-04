@@ -1,0 +1,1 @@
+const f = async <T>(x = () => { const z; }, y = <U>(u: U) => u) => x;

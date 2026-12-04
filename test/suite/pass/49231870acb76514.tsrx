@@ -1,0 +1,1 @@
+declare namespace Q { export { c }; const c: number; }

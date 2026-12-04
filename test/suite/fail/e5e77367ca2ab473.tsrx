@@ -1,0 +1,1 @@
+<div>@try { return <b />; } @catch (e) { <i /> }</div>

@@ -1,0 +1,1 @@
+while (ready) { const z = 1; f(z); }

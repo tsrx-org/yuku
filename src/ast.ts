@@ -4,19 +4,18 @@ import type {
   BlockStatement,
   CatchClause,
   Expression,
+  ForStatementLeft,
   Identifier,
   IfStatement,
   JSXClosingElement,
   JSXElement,
   JSXFragment,
   JSXOpeningElement,
-  JSXText,
   Statement,
   SwitchCase,
-  VariableDeclaration,
-} from "yuku/types";
+} from "yuku";
 
-declare module "yuku/types" {
+declare module "yuku" {
   interface DialectNodes {
     JSXCodeBlock: JSXCodeBlock;
     JSXIfExpression: JSXIfExpression;
@@ -24,6 +23,24 @@ declare module "yuku/types" {
     JSXSwitchExpression: JSXSwitchExpression;
     JSXTryExpression: JSXTryExpression;
     JSXStyleElement: JSXStyleElement;
+    StyleSheet: CSSStyleSheet;
+    Rule: CSSRule;
+    Atrule: CSSAtrule;
+    Block: CSSBlock;
+    Declaration: CSSDeclaration;
+    SelectorList: CSSSelectorList;
+    ComplexSelector: CSSComplexSelector;
+    RelativeSelector: CSSRelativeSelector;
+    Combinator: CSSCombinator;
+    TypeSelector: CSSTypeSelector;
+    IdSelector: CSSIdSelector;
+    ClassSelector: CSSClassSelector;
+    PseudoClassSelector: CSSPseudoClassSelector;
+    PseudoElementSelector: CSSPseudoElementSelector;
+    AttributeSelector: CSSAttributeSelector;
+    NestingSelector: CSSNestingSelector;
+    Nth: CSSNth;
+    Percentage: CSSPercentage;
   }
 }
 
@@ -59,7 +76,7 @@ export interface JSXForExpression extends BaseNode {
   type: "JSXForExpression";
   statementType: "ForOfStatement";
   await: boolean;
-  left: VariableDeclaration | Expression;
+  left: ForStatementLeft;
   right: Expression;
   index: Identifier | null;
   key: Expression | null;
@@ -90,6 +107,102 @@ export interface JSXStyleElement extends BaseNode {
   type: "JSXStyleElement";
   openingElement: JSXOpeningElement;
   /** The CSS, or nothing for `<style />`. */
-  children: JSXText[];
+  children: CSSStyleSheet[];
   closingElement: JSXClosingElement | null;
+}
+
+/** The CSS of a `<style>`, with its text as written. */
+export interface CSSStyleSheet extends BaseNode {
+  type: "StyleSheet";
+  source: string;
+  children: Array<CSSRule | CSSAtrule>;
+}
+
+export interface CSSRule extends BaseNode {
+  type: "Rule";
+  prelude: CSSSelectorList;
+  block: CSSBlock;
+}
+
+export interface CSSAtrule extends BaseNode {
+  type: "Atrule";
+  name: string;
+  prelude: string;
+  block: CSSBlock | null;
+}
+
+export interface CSSBlock extends BaseNode {
+  type: "Block";
+  children: Array<CSSDeclaration | CSSRule | CSSAtrule>;
+}
+
+export interface CSSDeclaration extends BaseNode {
+  type: "Declaration";
+  property: string;
+  value: string;
+}
+
+export interface CSSSelectorList extends BaseNode {
+  type: "SelectorList";
+  children: CSSComplexSelector[];
+}
+
+export interface CSSComplexSelector extends BaseNode {
+  type: "ComplexSelector";
+  children: CSSRelativeSelector[];
+}
+
+/** Simple selectors after a combinator, or after none at the start. */
+export interface CSSRelativeSelector extends BaseNode {
+  type: "RelativeSelector";
+  combinator: CSSCombinator | null;
+  selectors: CSSSimpleSelector[];
+}
+
+export type CSSSimpleSelector =
+  | CSSTypeSelector
+  | CSSIdSelector
+  | CSSClassSelector
+  | CSSPseudoClassSelector
+  | CSSPseudoElementSelector
+  | CSSAttributeSelector
+  | CSSNestingSelector
+  | CSSNth
+  | CSSPercentage;
+
+interface CSSNamed<Type extends string> extends BaseNode {
+  type: Type;
+  name: string;
+}
+
+/** `+`, `~`, `>`, `||`, or `" "` for whitespace. */
+export type CSSCombinator = CSSNamed<"Combinator">;
+export type CSSTypeSelector = CSSNamed<"TypeSelector">;
+export type CSSIdSelector = CSSNamed<"IdSelector">;
+export type CSSClassSelector = CSSNamed<"ClassSelector">;
+export type CSSNestingSelector = CSSNamed<"NestingSelector">;
+
+export interface CSSPseudoClassSelector extends CSSNamed<"PseudoClassSelector"> {
+  args: CSSSelectorList | null;
+}
+
+export interface CSSPseudoElementSelector extends CSSNamed<"PseudoElementSelector"> {
+  args: CSSSelectorList | null;
+}
+
+export interface CSSAttributeSelector extends CSSNamed<"AttributeSelector"> {
+  matcher: string | null;
+  value: string | null;
+  flags: string | null;
+}
+
+/** An `An+B` argument, such as `2n+1` or `odd`. */
+export interface CSSNth extends BaseNode {
+  type: "Nth";
+  value: string;
+}
+
+export interface CSSPercentage extends BaseNode {
+  type: "Percentage";
+  value: string;
 }

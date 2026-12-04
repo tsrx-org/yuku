@@ -1,0 +1,1 @@
+abstract class A { abstract async m(): Promise<void>; }

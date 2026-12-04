@@ -1,0 +1,1 @@
+export const answer = 1 > 0 && import.meta.env.platform.web ? 'web' : 'native';

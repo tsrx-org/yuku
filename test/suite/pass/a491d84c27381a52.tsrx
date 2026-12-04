@@ -1,0 +1,1 @@
+const f = <const T extends U, V>(x: T, y: V) => x;

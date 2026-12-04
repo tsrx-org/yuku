@@ -1,0 +1,1 @@
+export const web = <b>{import.meta.env.platform.web}</b>;

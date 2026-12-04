@@ -1,0 +1,1 @@
+const a = <Box fn={<T>(x: T) => x} />;

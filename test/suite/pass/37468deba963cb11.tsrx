@@ -1,0 +1,1 @@
+@try {<i />} @pending {<p />} @catch (e) {<u />}

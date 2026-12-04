@@ -1,0 +1,1 @@
+const a = <p><script>f()</script></p>

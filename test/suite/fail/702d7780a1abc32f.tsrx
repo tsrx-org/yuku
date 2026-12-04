@@ -1,0 +1,1 @@
+const h = <Handler>(a => a);

@@ -1,15 +1,21 @@
 ---
 title: How it works
-description: TSRX as a Yuku dialect in one Zig file, compiled to WebAssembly, and a tree that crosses into JavaScript in one buffer.
+description: TSRX as a Yuku dialect in Zig, compiled into a native addon for each platform and a WebAssembly module, with a tree that crosses into JavaScript in one buffer.
 ---
 
 # How it works
 
-`@tsrx/yuku` is TSRX written as a [Yuku dialect](https://yuku.fyi/parser/dialect/). [Yuku](https://yuku.fyi) is a JavaScript and TypeScript compiler toolchain in Zig: a parser, a semantic analyzer, a traverser, and a code generator, with no dependencies. A dialect adds syntax to it. You write only the new syntax, in one Zig file, and Yuku parses, analyzes, walks, and prints the rest of the language, and your nodes with it.
+`@tsrx/yuku` is TSRX written as a [Yuku dialect](https://yuku.fyi/parser/dialect/). [Yuku](https://yuku.fyi) is a JavaScript and TypeScript compiler toolchain in Zig: a parser, a semantic analyzer, a traverser, and a printer, with no dependencies. A dialect adds syntax to it. You write only the new syntax, in Zig, and Yuku parses, analyzes, walks, and prints the rest of the language, and your nodes with it. The TSRX dialect is [Arshad Yaseen](https://github.com/arshad-yaseen)'s [yuku-tsrx](https://github.com/arshad-yaseen/yuku-tsrx).
 
-## One Zig file
+## Three Zig files
 
-The grammar is [`src/tsrx.zig`](https://github.com/tsrx-org/yuku/blob/main/src/tsrx.zig), following the [TSRX specification](https://tsrx.dev/specification). It declares the files it reads, `.tsrx` as TSX, and its node kinds, each with the `type` and fields it has in JavaScript. Then it answers at Yuku's positions in the grammar:
+| File | Does |
+| --- | --- |
+| [`src/tsrx_core.zig`](https://github.com/tsrx-org/yuku/blob/main/src/tsrx_core.zig) | Reads TSRX, following the [TSRX specification](https://tsrx.dev/specification), and reports its errors with their `TSRXnnnn` codes |
+| [`src/tsrx_css.zig`](https://github.com/tsrx-org/yuku/blob/main/src/tsrx_css.zig) | Reads the CSS of each `<style>` into rules, at-rules, declarations, and selectors |
+| [`src/tsrx_print.zig`](https://github.com/tsrx-org/yuku/blob/main/src/tsrx_print.zig) | Prints TSRX's nodes back to source |
+
+`tsrx_core.zig` declares the files it reads, `.tsrx` as TSX, and its node kinds, each with the `type` and fields it has in JavaScript. Then it answers at Yuku's positions in the grammar:
 
 | Position | What TSRX reads there |
 | --- | --- |
@@ -17,7 +23,7 @@ The grammar is [`src/tsrx.zig`](https://github.com/tsrx-org/yuku/blob/main/src/t
 | `expression` | `@{ }`, `@if`, `@for`, `@switch`, `@try`, or a `<style>` as a value |
 | `operator` | A tag at the start of a line, or after output, which starts an element |
 | `function_body` | `@{ }` as the body of a function, method, or arrow function |
-| `jsx_child` | Template text with its comments, directives, and `<style>`, and the raw bodies of `<style>` and `<script>` |
+| `jsx_child` | Template text with its comments, directives, and `<style>`, and the raw body of `<script>` |
 | `jsx_attribute` | `{name}`, short for `name={name}` |
 | `jsx_element_name` | `<{tag}>`, a tag chosen at runtime |
 | `module_specifier` | A submodule named by an identifier, as in `import { load } from server` |
@@ -26,38 +32,34 @@ At each one the dialect parses its syntax or declines, and Yuku's own grammar go
 
 ## Compiled into Yuku
 
-[`build.zig`](https://github.com/tsrx-org/yuku/blob/main/build.zig) is five lines:
+[`build.zig`](https://github.com/tsrx-org/yuku/blob/main/build.zig) compiles Yuku with the dialect inside its parser:
 
 ```zig
-const std = @import("std");
+const yuku = b.dependency("yuku", .{
+    .target = target,
+    .optimize = optimize,
+    .dialect = b.path("src/tsrx_core.zig"),
+});
 
-pub fn build(b: *std.Build) void {
-    const yuku = b.dependency("yuku", .{ .dialect = b.path("src/tsrx.zig") });
-    b.installArtifact(@import("yuku").addWasm(b, yuku, "yuku-tsrx"));
-}
+b.installArtifact(@import("yuku").addWasm(b, yuku, "yuku-tsrx"));
+@import("yuku").addAddons(b, yuku);
 ```
 
-`zig build` compiles Yuku with the dialect inside its parser, to one WebAssembly module, `yuku-tsrx.wasm`: 746 kB, about 221 kB gzipped. Standard code parses exactly as in Yuku, and the dialect costs a standard file one flag check at each position. The module uses WebAssembly SIMD, which is why Node.js needs 16.4.
+`zig build` makes one WebAssembly module, `yuku-tsrx.wasm`, and a Node-API addon for each of macOS, Linux, and Windows on arm64 and x64, all cross-compiled from one machine. It also exposes the parser as a Zig module, `parser`, for Zig projects. Standard code parses exactly as in Yuku, and the dialect costs a standard file one check at each position.
 
-The JavaScript is a thin layer over it, [`src/index.ts`](https://github.com/tsrx-org/yuku/blob/main/src/index.ts): `parse`, `analyze`, and `Analyzer` are Yuku's, passed the TSRX module, and `generate` is Yuku's code generator with printers for TSRX's nodes. The module's bytes are inlined in the package, so it loads with no file system and no fetch. In Cloudflare Workers, which can't compile WebAssembly from bytes, the `workerd` condition imports the `.wasm` file instead.
+The JavaScript is a thin layer over it, [`src/index.ts`](https://github.com/tsrx-org/yuku/blob/main/src/index.ts): `parse` and `print` are Yuku's, passed `core`, a Yuku `Core` built from the addons and the WebAssembly. The `#core` import picks the build for the runtime: in Node.js, Bun, and Deno, the addon for the platform, with the WebAssembly as the fallback; in Cloudflare Workers, which can't compile WebAssembly from bytes, the `.wasm` file imported as a module; and everywhere else, the WebAssembly inlined in the package.
 
 ## A tree in one buffer
 
-Every node that crosses from WebAssembly into JavaScript costs time, so Yuku keeps the crossing to one buffer. Its parser stores the tree flat, in arrays of fixed-size records, and the result crosses as one buffer: 48 bytes a node, then child lists, a string pool, comments, tokens, and diagnostics. JavaScript copies the buffer once.
-
-A decoder turns it into ESTree objects. It is generated from Yuku's Zig layouts, so the two can't disagree, and it runs when you first read `program`, in one pass over the records. Names and literals are sliced straight from your source string, and only text that needs decoding, such as an escaped identifier, comes from the pool. Offsets are mapped from bytes to UTF-16 as it decodes, so a node's `start` indexes your string directly. The semantic model crosses the same way, as tables that `Scope`, `Binding`, and `Reference` read by index.
+Every node that crosses from Zig into JavaScript costs time, so Yuku keeps the crossing to one buffer. Its parser stores the tree flat, in arrays of fixed-size records, and the result crosses as one buffer, from the addon or the WebAssembly alike. A decoder generated from Yuku's Zig layouts turns it into ESTree objects when you first read `program`. Offsets are mapped from bytes to UTF-16 as it decodes, so a node's `start` indexes your string directly. The semantic model crosses the same way, as tables that `Scope`, `Binding`, and `Reference` read by index.
 
 ## Correct
 
-The test suite is every `.tsrx` file of the [TSRX repository](https://github.com/tsrx-org/tsrx) and every case in the tests of `@tsrx/core`, synced at the release of the installed `@tsrx/core` by `bun run sync`: {{suiteFiles}} sources that must parse and {{suiteFailing}} that must fail, as the official parser parses them, except where it accepts what TypeScript rejects. Every source that parses is printed with `generate`, parsed again, and must print the same code.
+The test suite is every `.tsrx` file of the [TSRX repository](https://github.com/tsrx-org/tsrx) and every case in the tests of `@tsrx/core`, synced at the release of the installed `@tsrx/core` by `bun run sync`: {{suiteFiles}} sources that must parse and {{suiteFailing}} that must fail, as the official parser parses them, except where it accepts what TypeScript rejects. Every source that parses is printed with `print`, parsed again, and must print the same code. `zig build test` checks the Zig module on its own.
 
 ## Fast
 
-It parses the test suite {{suiteSpeedup}}x faster than `@tsrx/core`, and the pages of tsrx.dev {{pagesSpeedup}}x faster. [Benchmarks](/reference/benchmarks) has the numbers and how to run them.
-
-## Next: CSS trees
-
-Today a `<style>` keeps its CSS as one `JSXText`, as `@tsrx/core` does. Next, each `<style>` gets a CSS tree, parsed in the same pass by [yuku-css](https://github.com/thejackshelton/yuku-css), a CSS parser written in Zig the same way, which builds css-tree's AST. That needs a dialect to hand its own data to JavaScript, which [yuku#280](https://github.com/yuku-toolchain/yuku/pull/280) adds to Yuku. It ships once that lands.
+It parses the test suite {{suiteSpeedup}}x faster than `@tsrx/core`. [Benchmarks](/reference/benchmarks) has the numbers and how to run them.
 
 ## Work on it
 
@@ -67,13 +69,13 @@ Needs [Zig](https://ziglang.org) 0.17 and [Bun](https://bun.sh). `build.zig.zon`
 bun install
 bun run build      # zig build && tsdown
 bun run typecheck
-bun run test
+bun run test       # builds, then runs the Zig tests and the Bun tests
 bun run sync       # syncs test/suite with the TSRX repository at the release of @tsrx/core
 bun run bench
 ```
 
-To work on Yuku and the dialect together, check Yuku out next to this repository and set `.yuku = .{ .path = "../yuku" }` in `build.zig.zon` and `"yuku": "file:../yuku/packages/yuku"` in `package.json`. [Yuku's AGENTS.md](https://github.com/yuku-toolchain/yuku/blob/main/AGENTS.md) is the rulebook for changes.
+To work on Yuku and the dialect together, check Yuku out next to this repository and set `.yuku = .{ .path = "../yuku" }` in `build.zig.zon`. [Yuku's AGENTS.md](https://github.com/yuku-toolchain/yuku/blob/main/AGENTS.md) is the rulebook for changes.
 
 ## Credits
 
-`@tsrx/yuku` is maintained by [Jack Shelton](https://github.com/thejackshelton), on [tsrx-org/yuku](https://github.com/tsrx-org/yuku). Thanks to [Arshad Yaseen](https://github.com/arshad-yaseen) for his help.
+`@tsrx/yuku` is maintained by [Jack Shelton](https://github.com/thejackshelton), on [tsrx-org/yuku](https://github.com/tsrx-org/yuku). The TSRX dialect is [Arshad Yaseen](https://github.com/arshad-yaseen)'s [yuku-tsrx](https://github.com/arshad-yaseen/yuku-tsrx). He also wrote Yuku.

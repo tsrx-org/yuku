@@ -1,0 +1,1 @@
+const a = <{Tag}<T> />;

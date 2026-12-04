@@ -100,10 +100,12 @@ jobs:
       - name: Install
         run: bun install --frozen-lockfile
 
+      # zig build cross-compiles the native addon of every platform into dist/native
       - name: Test
         run: |
           bun run build
           bun run typecheck
+          zig build test
           bun test
 
       - name: Pack
@@ -114,7 +116,14 @@ jobs:
           npm pack --pack-destination release
           cd release
           test -f "tsrx-yuku-${{ steps.resolve.outputs.version }}.tgz"
-          tar -tzf tsrx-yuku-*.tgz | sort
+          tar -tzf tsrx-yuku-*.tgz | sort | tee contents.txt
+          # the node entry loads an addon per platform, and falls back to the WebAssembly
+          addons=$(grep -o '"\.\./native/[a-z0-9-]*\.node"' ../dist/core/node.js | tr -d '"' | sed 's#^\.\./#package/dist/#')
+          test "$(echo "$addons" | wc -l)" -eq 6
+          for file in package/dist/index.js package/dist/index.d.ts package/dist/yuku-tsrx.wasm package/dist/core/workerd.js $addons; do
+            grep -qx "$file" contents.txt || { echo "the tarball is missing $file" >&2; exit 1; }
+          done
+          rm contents.txt
           sha256sum tsrx-yuku-*.tgz > SHA256SUMS
 
       - name: Upload the tarball

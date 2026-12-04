@@ -1,0 +1,1 @@
+export const App = () => <main>@switch (x) { @case <div>Hello<b /></div>: { <p /> } }</main>;

@@ -1,0 +1,1 @@
+declare namespace Q { export { I, T, C, E, N }; interface I {} type T = 1; class C {} enum E {} namespace N {} }

@@ -1,0 +1,1 @@
+ok || @for (const item of items) { <b /> }

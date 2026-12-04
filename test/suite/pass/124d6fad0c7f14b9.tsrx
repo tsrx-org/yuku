@@ -1,0 +1,1 @@
+const x = <my-element data-x="1" />;

@@ -1,0 +1,1 @@
+let a = <string>(x as any);

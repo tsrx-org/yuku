@@ -1,4 +1,4 @@
-// Loads the published @tsrx/yuku in this tab and times each call.
+// Loads @tsrx/yuku in this tab and times each call.
 let modulePromise = null
 
 export function ready() {
@@ -30,20 +30,20 @@ function countNodes(root) {
 export async function parse(source, options) {
   const yuku = await ready()
   const started = performance.now()
-  const result = yuku.parse(source, options)
-  const program = result.program
+  const file = yuku.parse(source, options)
+  const program = file.program
   const ms = performance.now() - started
-  return { program, comments: result.comments, diagnostics: result.diagnostics, nodeCount: countNodes(program), ms }
+  return { file, program, diagnostics: file.diagnostics, nodeCount: countNodes(program), ms }
 }
 
 export async function analyze(source, options) {
   const yuku = await ready()
-  return yuku.analyze(source, options)
+  return yuku.parse(source, { ...options, analyze: true })
 }
 
-export async function generate(program, options) {
+export async function print(file, options) {
   const yuku = await ready()
-  return yuku.generate(program, options)
+  return yuku.print(file, options)
 }
 
 export async function bindingFlags() {

@@ -1,0 +1,1 @@
+ok ? @{ log(user); <b /> } : null

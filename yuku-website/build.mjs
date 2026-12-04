@@ -1,7 +1,7 @@
 // Builds yuku.tsrx.dev: Markdown in this folder to HTML in dist/. Run: node build.mjs
 import { createHash } from 'node:crypto'
 import { existsSync } from 'node:fs'
-import { cp, mkdir, readFile, readdir, rename, rm, stat, writeFile } from 'node:fs/promises'
+import { cp, mkdir, readFile, readdir, realpath, rename, rm, stat, writeFile } from 'node:fs/promises'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { parse } from '@tsrx/yuku'
@@ -91,40 +91,11 @@ async function readSuiteBenchmark() {
   return { yuku, core, speedup: Number(ratio[1]) }
 }
 
-// The tsrx.dev pages table in the README.
-async function readPagesBenchmark() {
-  const readme = await readFile(path.join(repoRoot, 'README.md'), 'utf8')
-  const lines = readme.split('\n')
-  const start = lines.findIndex((line) => line.startsWith('| page |'))
-  if (start === -1) throw new Error('README.md: no tsrx.dev pages table')
-  const header = lines[start].split('|').slice(1, -1).map((cell) => cell.trim())
-  const rows = []
-  for (const line of lines.slice(start + 2)) {
-    if (!line.startsWith('|')) break
-    const cells = line.split('|').slice(1, -1).map((cell) => cell.trim())
-    rows.push({
-      page: cells[0],
-      values: cells.slice(1).map((cell) => (/^[\d.]+$/.test(cell) ? Number(cell) : cell || null)),
-    })
-  }
-  const total = rows.find((row) => row.page === 'total')
-  const pages = rows.filter((row) => row !== total)
-  const sum = (column, list = pages) => list.reduce((acc, row) => acc + row.values[column], 0)
-  for (const column of [0, 1]) {
-    if (Math.abs(sum(column) - total.values[column]) > 0.002) {
-      throw new Error(`README.md: the ${header[column + 1]} total is not the sum of its pages`)
-    }
-  }
-  const pagesSpeedup = total.values[1] / total.values[0]
-  const pagesClaim = `${pagesSpeedup.toFixed(1)}x faster than \`@tsrx/core\``
-  if (!readme.includes(pagesClaim)) throw new Error(`README.md: expected "${pagesClaim}" from the pages table`)
-  return { header, pages, total, pagesSpeedup }
-}
-
 const suite = await readSuiteBenchmark()
-const pagesBench = await readPagesBenchmark()
 const countTsrx = async (kind) =>
   (await readdir(path.join(repoRoot, 'test', 'suite', kind))).filter((file) => file.endsWith('.tsrx')).length
+const nativeAddons = (await readdir(path.join(yukuDir, 'dist', 'native'))).filter((file) => file.endsWith('.node'))
+if (nativeAddons.length === 0) throw new Error('@tsrx/yuku has no native addons in dist/native; run bun run build in the repository')
 const suiteFiles = await countTsrx('pass')
 const suiteFailing = await countTsrx('fail')
 const facts = {
@@ -135,25 +106,12 @@ const facts = {
   suiteFiles: suiteFiles.toLocaleString('en-US'),
   suiteFailing: suiteFailing.toLocaleString('en-US'),
   suiteTotal: (suiteFiles + suiteFailing).toLocaleString('en-US'),
-  pagesSpeedup: pagesBench.pagesSpeedup.toFixed(1),
-  pagesYuku: `${pagesBench.total.values[0]} ms`,
-  pagesCore: `${pagesBench.total.values[1]} ms`,
 }
 const fillFacts = (text) =>
   text.replace(/\{\{(\w+)\}\}/g, (match, name) => {
     if (!(name in facts)) throw new Error(`unknown fact {{${name}}}`)
     return facts[name]
   })
-
-function pagesTableMarkdown() {
-  const { header, pages, total } = pagesBench
-  const cell = (value) => (value === null ? '' : typeof value === 'number' ? value.toFixed(3) : value)
-  return [
-    `| ${header.join(' | ')} |`,
-    `| --- |${header.slice(1).map(() => ' ---: |').join('')}`,
-    ...[...pages, total].map((row) => `| ${row.page} | ${row.values.map(cell).join(' | ')} |`),
-  ].join('\n')
-}
 
 // ---------- highlighting, assets ----------
 
@@ -610,10 +568,6 @@ const BLOCKS = {
     html: () => null,
     markdown: () => `\`\`\`ts\n${tsrxTypes}\n\`\`\``,
   },
-  'pages-table': {
-    html: () => null,
-    markdown: pagesTableMarkdown,
-  },
   'suite-chart': {
     html: () =>
       `<figure class="bench-figure"><img src="${asset('bench/chart.svg')}" alt="Time per file to parse the ${facts.suiteFiles} sources of the test suite: @tsrx/yuku ${facts.suiteYuku}, @tsrx/core ${facts.suiteCore}, ${suite.speedup}x as long" width="640" height="52"></figure>`,
@@ -648,10 +602,10 @@ function homeBenchCards() {
       note: `Median time per file over the ${facts.suiteFiles} TSRX sources of the test suite, from bench/chart.svg.`,
     },
     {
-      value: `${facts.pagesSpeedup}&times;`,
-      label: 'faster than @tsrx/core on the pages of tsrx.dev',
-      budget: `${facts.pagesYuku} against ${facts.pagesCore} for all ${pagesBench.pages.length} pages`,
-      note: 'The total of the tsrx.dev pages table in the README, 319 kB of TSRX.',
+      value: String(nativeAddons.length),
+      label: 'platforms with a native addon',
+      budget: nativeAddons.map((file) => file.replace(/\.node$/, '')).join(', '),
+      note: 'Node.js, Bun, and Deno load the addon for their platform. Everywhere else, the same parser runs as WebAssembly.',
     },
     {
       value: facts.suiteTotal,
@@ -675,7 +629,7 @@ function homeBenchCards() {
 
 function homeCompChart() {
   const lanes = [
-    { key: 'yukuTsrx', ...suite.yuku, ours: true, note: 'The published @tsrx/yuku, building an ESTree AST.' },
+    { key: 'yukuTsrx', ...suite.yuku, ours: true, note: '@tsrx/yuku with its native addon, building an ESTree AST.' },
     { key: 'tsrxCore', ...suite.core, ours: false, note: 'The official TSRX parser, building an ESTree AST from the same sources.' },
   ]
   const slowest = Math.max(...lanes.map((lane) => lane.microseconds))
@@ -704,8 +658,8 @@ function outputPanelHtml() {
   const tabs = [
     ['ast', 'AST', 'The program parse returns, as JSON: ESTree, with TSRX nodes such as JSXCodeBlock, JSXForExpression and JSXStyleElement.'],
     ['diagnostics', 'Diagnostics', 'Every diagnostic, with the TSRXnnnn code @tsrx/core reports. The parse also reports semantic errors here.'],
-    ['generated', 'Generated code', 'The program printed back to TSRX by generate.'],
-    ['semantic', 'Semantic', 'The scopes, bindings, references, imports, and exports analyze finds.'],
+    ['printed', 'Printed code', 'The file printed back to TSRX by print.'],
+    ['semantic', 'Semantic', 'The scopes, bindings, references, imports, and exports that parse finds with analyze: true.'],
   ]
   return `<div class="code-panel pg-output" id="pg-output" data-explorer>
         <div class="code-panel-bar pg-output-tabs" role="tablist" aria-label="Parser output">
@@ -770,7 +724,7 @@ function renderPlaygroundPage() {
   <section class="pg" aria-label="Playground">
     <header class="pg-topbar">
       <h1 class="pg-title">TSRX Playground</h1>
-      <p class="pg-tagline">The published @tsrx/yuku, running in this tab: parse, analyze, generate.</p>
+      <p class="pg-tagline">@tsrx/yuku as WebAssembly, running in this tab: parse, analyze, and print.</p>
     </header>
     <div class="pg-toolbar pg-examples-bar" id="pg-side">
       <div class="pg-examples" role="group" aria-label="Examples">
@@ -841,8 +795,7 @@ function renderHomePage({ description }) {
     </ul>
   </section>
   <section class="home-credit" aria-label="Credits">
-    <p>Maintained by <a href="https://github.com/thejackshelton" target="_blank" rel="noreferrer">Jack Shelton</a>, on <a href="${config.repository}" target="_blank" rel="noreferrer">tsrx-org/yuku</a>. Thanks to <a href="https://github.com/arshad-yaseen" target="_blank" rel="noreferrer">Arshad Yaseen</a> for his help.</p>
-    <p class="home-next"><strong>Next:</strong> a CSS tree for every <code>&lt;style&gt;</code>, parsed in the same pass by <a href="https://github.com/thejackshelton/yuku-css" target="_blank" rel="noreferrer">yuku-css</a>, once <a href="https://github.com/yuku-toolchain/yuku/pull/280" target="_blank" rel="noreferrer">yuku#280</a> lands.</p>
+    <p>Maintained by <a href="https://github.com/thejackshelton" target="_blank" rel="noreferrer">Jack Shelton</a>, on <a href="${config.repository}" target="_blank" rel="noreferrer">tsrx-org/yuku</a>. The TSRX dialect is <a href="https://github.com/arshad-yaseen/yuku-tsrx" target="_blank" rel="noreferrer">yuku-tsrx</a>, by <a href="https://github.com/arshad-yaseen" target="_blank" rel="noreferrer">Arshad Yaseen</a>, the author of Yuku.</p>
   </section>
   <footer class="home-footer">
     <p class="footer-links"><a href="${config.repository}" target="_blank" rel="noreferrer">GitHub<span class="visually-hidden"> (opens in new tab)</span></a> · <a href="https://www.npmjs.com/package/@tsrx/yuku" target="_blank" rel="noreferrer">npm<span class="visually-hidden"> (opens in new tab)</span></a> · <a href="https://yuku.fyi" target="_blank" rel="noreferrer">yuku.fyi<span class="visually-hidden"> (opens in new tab)</span></a> · <a href="https://tsrx.dev" target="_blank" rel="noreferrer">tsrx.dev<span class="visually-hidden"> (opens in new tab)</span></a></p>
@@ -853,26 +806,33 @@ function renderHomePage({ description }) {
 
 // ---------- the browser build of @tsrx/yuku ----------
 
-// The playground runs the published package. Its WebAssembly is fetched as a file,
-// as workerd loads it, instead of inlined, and Yuku's own module is left out, since
-// @tsrx/yuku always passes its own.
-const wasmModulePlugin = {
+// The playground runs @tsrx/yuku's WebAssembly fetched as a file, as workerd loads it, instead of
+// inlined, and leaves out Yuku's own WebAssembly, since @tsrx/yuku always passes its own core.
+const yukuRoot = await realpath(yukuDir)
+let yukuEntry = null
+const wasmFilePlugin = {
   name: 'tsrx-yuku-wasm-file',
-  resolveId(id, importer) {
-    if (id !== '#module' || !importer) return null
-    if (importer.includes(`${path.sep}@tsrx${path.sep}yuku${path.sep}`)) return '\0tsrx-module'
-    if (importer.includes(`${path.sep}yuku${path.sep}`)) return '\0yuku-module'
+  async resolveId(id, importer) {
+    if (!importer) return null
+    if (id === '#core' && importer.startsWith(path.join(yukuRoot, 'dist'))) {
+      yukuEntry = (await this.resolve('yuku', importer))?.id ?? null
+      if (!yukuEntry) throw new Error('@tsrx/yuku: cannot resolve yuku')
+      return '\0tsrx-core'
+    }
+    if (id === '#wasm' && importer.includes(`${path.sep}node_modules${path.sep}yuku${path.sep}`)) return '\0yuku-wasm'
     return null
   },
   load(id) {
-    if (id === '\0yuku-module') return 'export const yuku = undefined'
-    if (id !== '\0tsrx-module') return null
-    return `const url = new URL('./yuku-tsrx.wasm', import.meta.url)
+    if (id === '\0yuku-wasm') return 'export default ""'
+    if (id !== '\0tsrx-core') return null
+    return `import { Core } from ${JSON.stringify(yukuEntry)}
+const url = new URL('./yuku-tsrx.wasm', import.meta.url)
 const response = await fetch(url)
 if (!response.ok) throw new Error('@tsrx/yuku: HTTP ' + response.status + ' for ' + url.pathname)
-export const tsrx = (response.headers.get('content-type') ?? '').includes('application/wasm')
+const wasm = (response.headers.get('content-type') ?? '').includes('application/wasm')
   ? await WebAssembly.compileStreaming(response)
-  : await WebAssembly.compile(await response.arrayBuffer())`
+  : await WebAssembly.compile(await response.arrayBuffer())
+export const tsrx = new Core({ wasm })`
   },
 }
 
@@ -880,7 +840,7 @@ async function bundleBrowserAssets(assetsOut) {
   await rolldownBuild({
     input: path.join(docsDir, 'yuku-tsrx-entry.mjs'),
     platform: 'browser',
-    plugins: [wasmModulePlugin],
+    plugins: [wasmFilePlugin],
     output: { format: 'esm', file: path.join(assetsOut, 'yuku-tsrx.js'), minify: true },
   })
   await cp(path.join(yukuDir, 'dist', 'yuku-tsrx.wasm'), path.join(assetsOut, 'yuku-tsrx.wasm'))

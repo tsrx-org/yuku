@@ -1,0 +1,1 @@
+const f = <T extends keyof U>(x: T) => x;

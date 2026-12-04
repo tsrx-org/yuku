@@ -1,0 +1,1 @@
+@for (const y of xs) {<b />}

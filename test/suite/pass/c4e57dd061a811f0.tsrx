@@ -1,0 +1,1 @@
+function App() @{ <main><a extends b>x</a></main> }

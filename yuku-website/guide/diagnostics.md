@@ -18,7 +18,7 @@ diagnostics[0];
 //   message: "TSRX2011: A code block renders a single node; wrap multiple nodes or text in a fragment '<>…</>'.",
 //   path: "Pair.tsrx",
 //   start: 41,
-//   end: 42,
+//   end: 52,
 //   labels: [],
 //   help: null
 // }
@@ -33,25 +33,33 @@ diagnostics[0];
 | `labels` | Related spans, each `{ start, end, message }` |
 | `help` | A hint, or `null` |
 
-Errors in the JavaScript and TypeScript around TSRX are Yuku's, without a code. `semanticErrors: true` also reports the early errors that need scopes, such as a `let` declared twice.
+Errors in the JavaScript and TypeScript around TSRX are Yuku's, without a code. `file.locate(start)` gives the line and column of one. `semanticErrors: true` also reports the early errors that need scopes, such as a `let` declared twice.
 
 ## TSRX codes
 
-Each code is the one `@tsrx/core` reports for the same mistake. The examples below are parsed when this site is built, and the build fails if one stops reporting its code.
+Each code is the one `@tsrx/core` 0.13.0 reports for the same mistake. The examples below are parsed when this site is built, and the build fails if one stops reporting its code.
 
 | Code | Means |
 | --- | --- |
+| `TSRX1001` | A tag that is never closed |
+| `TSRX1002` | A closing tag that does not match its opening tag |
 | `TSRX1004` | A `<script>` body holds `</script`, which would end it in HTML |
 | `TSRX1005` | A namespaced element, such as `<svg:rect>` |
+| `TSRX1006` | A spread as an attribute value, instead of a spread attribute `{...props}` |
+| `TSRX1007` | A semicolon inside an expression container |
 | `TSRX1008` | A control-flow directive without its `{` |
 | `TSRX1009` | A clause written without its `@`, such as `else` after an `@if` block |
 | `TSRX1010` | An `@try` with neither `@pending` nor `@catch` |
+| `TSRX1011` | An `@for` whose `index` has no name, or comes after `key` |
+| `TSRX1012` | A clause such as `@else` or `@empty` in the wrong place |
+| `TSRX2001` | A `return` inside a template |
 | `TSRX2008` | A `break` inside an `@case` |
 | `TSRX2009` | A `return` inside an `@case` |
 | `TSRX2011` | A code block that renders more than one node |
 | `TSRX2012` | A statement after a code block's output |
 | `TSRX2014` | A dynamic tag that is not an identifier, a member access, or a string |
 | `TSRX2015` | An `@for` that is not a `for...of` |
+| `TSRX2033` | A dynamic tag with type arguments, such as `<{Tag}<T>>` |
 
 ```tsrx error=TSRX1009
 export function Toggle({ on }) @{

@@ -1,0 +1,1 @@
+const f = async <T,>(x: T) => x;

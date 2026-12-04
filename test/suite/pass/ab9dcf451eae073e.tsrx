@@ -1,0 +1,1 @@
+const a = <enum extends foo>ok</enum>;

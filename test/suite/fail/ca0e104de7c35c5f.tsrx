@@ -1,0 +1,1 @@
+abstract class A { abstract m(q = <T>(y: T) => y): void }
