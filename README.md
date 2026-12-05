@@ -20,8 +20,8 @@ This is all of `@tsrx/yuku`:
 | `print` | Prints a TSRX file, or any node in one, back to source | Writing TSRX back out |
 | `core` | The TSRX build of Yuku, a Yuku `Core` | Passing to Yuku APIs that take one, such as `new Project({ core })` |
 | TSRX and CSS node types | `JSXCodeBlock`, `JSXForExpression`, `JSXStyleElement`, `CSSRule`, and the rest | Typing code that reads TSRX nodes |
-| `@tsrx/yuku/wasm` | The TSRX WebAssembly as a base64 string, the same bytes `core` runs | Building your own `Core` with `new Core({ wasm })`, with one copy of the bytes in a bundle |
-| `@tsrx/yuku/yuku-tsrx.wasm` | The WebAssembly file itself | Serving or loading the binary as an asset |
+| `@tsrx/yuku/wasm` | Advanced. The TSRX WebAssembly as a base64 string | Rarely: building your own `Core` from `yuku`. See [Advanced](#advanced-your-own-core) |
+| `@tsrx/yuku/yuku-tsrx.wasm` | Advanced. The WebAssembly file | Rarely: serving the binary yourself |
 
 Everything else comes from `yuku`:
 
@@ -105,6 +105,20 @@ my_module.addImport("parser", tsrx.module("parser"));
 ```zig
 var tree = try parser.parse(allocator, source, .{ .lang = .tsx, .dialect = true });
 defer tree.deinit();
+```
+
+## Advanced: your own core
+
+Most projects never need this. `parse`, `print`, and `core` load the TSRX parser on their own: the native addon in Node.js, Bun, and Deno, with the WebAssembly as the fallback, the WebAssembly embedded in the package in browsers, and the `.wasm` file in Workers and edge runtimes. Nothing needs importing to parse or print.
+
+Two extra exports, which this package adds over yuku-tsrx, are for building your own `Core` from `yuku` or serving the binary yourself. `@tsrx/yuku/wasm` is the TSRX WebAssembly as a base64 string, the same copy of the bytes `core` uses, and `@tsrx/yuku/yuku-tsrx.wasm` is the file. For example, a browser bundle that also imports `yuku` can give yuku's own default core the TSRX binary, so it ships one parser binary instead of two.
+
+```ts
+import wasm from "@tsrx/yuku/wasm";
+import { Core, parse } from "yuku";
+
+const core = new Core({ wasm });
+parse("export const A = () => @{ <p /> }", { path: "A.tsrx", core });
 ```
 
 ## Benchmark
