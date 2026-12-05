@@ -234,8 +234,14 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          if gh release view "v$VERSION" > /dev/null 2>&1; then
-            gh release edit "v$VERSION" --title "v$VERSION" --notes-file notes.md --latest
+          # a prerelease such as 0.10.0-rc.1 is never the latest release
+          if [[ "$VERSION" == *-* ]]; then
+            flags=(--prerelease --latest=false)
           else
-            gh release create "v$VERSION" --verify-tag --title "v$VERSION" --notes-file notes.md --latest
+            flags=(--prerelease=false --latest)
+          fi
+          if gh release view "v$VERSION" > /dev/null 2>&1; then
+            gh release edit "v$VERSION" --title "v$VERSION" --notes-file notes.md "${flags[@]}"
+          else
+            gh release create "v$VERSION" --verify-tag --title "v$VERSION" --notes-file notes.md "${flags[@]}"
           fi
