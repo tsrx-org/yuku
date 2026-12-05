@@ -15,6 +15,13 @@ import { core, parse, print } from "@tsrx/yuku";
 | `print` | `print(target: SourceFile \| Node, options?: Omit<PrintOptions, "core">): PrintResult` |
 | `core` | `Core`, the TSRX build of Yuku, for Yuku APIs that take one, such as `new Project({ core })` |
 
+Two more entry points carry the WebAssembly:
+
+| Import | Is |
+| --- | --- |
+| `@tsrx/yuku/wasm` | Its default export is the TSRX WebAssembly as base64, the same bytes `core` runs, for `new Core({ wasm })` from `yuku`. A bundler that imports it with `@tsrx/yuku` keeps one copy |
+| `@tsrx/yuku/yuku-tsrx.wasm` | The WebAssembly file itself, to serve or load as an asset |
+
 `ParseOptions`, `PrintOptions`, `SourceFile`, `PrintResult`, `Node`, `Core`, and `Project` are Yuku's, from the `yuku` package. `parse` defaults `preserveParens` to `false`. The guides cover each: [Parse](/guide/parse), [Analyze](/guide/analyze), and [Print](/guide/print).
 
 ## Types

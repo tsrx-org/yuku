@@ -19,6 +19,8 @@
 
 - A native addon for macOS, Linux, and Windows on arm64 and x64 runs in Node.js, Bun, and Deno, and the WebAssembly runs everywhere else, including Workers through the `workerd` and `edge-light` conditions.
 - The parser is also a Zig module, `parser`, for Zig projects.
+- `@tsrx/yuku/wasm` default-exports the TSRX WebAssembly as base64, the same copy of the bytes `core` uses.
+- `@tsrx/yuku/yuku-tsrx.wasm` is the WebAssembly file itself.
 - 16.4x faster than `@tsrx/core` 0.13.0 on its test suite.
 
 ## 0.8.0

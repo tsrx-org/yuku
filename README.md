@@ -57,6 +57,10 @@ const app = project.set("/src/App.tsrx", `import { Button } from "./Button.tsrx"
 app.rootScope.find("Button")?.definition()?.file.path; // "/src/Button.tsrx"
 ```
 
+`@tsrx/yuku/wasm` default-exports the TSRX WebAssembly as base64, the same bytes `core` runs, for `new Core({ wasm })` from `yuku`; a bundler that imports it with `@tsrx/yuku` keeps one copy.
+
+`@tsrx/yuku/yuku-tsrx.wasm` is the WebAssembly file itself, to serve or load as an asset.
+
 ## Built on Yuku
 
 [Yuku](https://github.com/yuku-toolchain/yuku) is a JavaScript and TypeScript compiler toolchain written in Zig, documented at [yuku.fyi](https://yuku.fyi). TSRX is a Yuku dialect: [`src/tsrx_core.zig`](src/tsrx_core.zig) reads TSRX's syntax, [`src/tsrx_css.zig`](src/tsrx_css.zig) the CSS of each `<style>`, and [`src/tsrx_print.zig`](src/tsrx_print.zig) prints both back. Yuku parses, analyzes, and prints the JavaScript and TypeScript around them. [How it works](https://yuku.tsrx.dev/architecture/how-it-works) has the details.

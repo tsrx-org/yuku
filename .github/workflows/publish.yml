@@ -120,7 +120,7 @@ jobs:
           # the node entry loads an addon per platform, and falls back to the WebAssembly
           addons=$(grep -o '"\.\./native/[a-z0-9-]*\.node"' ../dist/core/node.js | tr -d '"' | sed 's#^\.\./#package/dist/#')
           test "$(echo "$addons" | wc -l)" -eq 6
-          for file in package/dist/index.js package/dist/index.d.ts package/dist/yuku-tsrx.wasm package/dist/core/workerd.js $addons; do
+          for file in package/dist/index.js package/dist/index.d.ts package/dist/wasm.js package/dist/wasm.d.ts package/dist/yuku-tsrx.wasm package/dist/core/workerd.js $addons; do
             grep -qx "$file" contents.txt || { echo "the tarball is missing $file" >&2; exit 1; }
           done
           rm contents.txt

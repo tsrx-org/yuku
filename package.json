@@ -29,6 +29,8 @@
   "sideEffects": false,
   "exports": {
     ".": "./dist/index.js",
+    "./wasm": "./dist/wasm.js",
+    "./yuku-tsrx.wasm": "./dist/yuku-tsrx.wasm",
     "./package.json": "./package.json"
   },
   "imports": {

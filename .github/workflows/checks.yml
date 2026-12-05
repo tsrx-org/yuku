@@ -49,7 +49,7 @@ jobs:
             const [{ files }] = JSON.parse(readFileSync("pack.json", "utf8"));
             const packed = new Set(files.map((file) => file.path));
             const addons = [...readFileSync("dist/core/node.js", "utf8").matchAll(/"\.\.\/(native\/[\w-]+\.node)"/g)].map((m) => "dist/" + m[1]);
-            const wanted = ["dist/index.js", "dist/index.d.ts", "dist/yuku-tsrx.wasm", "dist/core/workerd.js", ...addons];
+            const wanted = ["dist/index.js", "dist/index.d.ts", "dist/wasm.js", "dist/wasm.d.ts", "dist/yuku-tsrx.wasm", "dist/core/workerd.js", ...addons];
             const missing = wanted.filter((file) => !packed.has(file));
             if (addons.length !== 6 || missing.length > 0) throw new Error("missing from the package: " + (missing.join(", ") || addons.length + " addons named"));
             console.log("packed", files.length, "files, with", addons.length, "native addons");
