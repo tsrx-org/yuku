@@ -95,7 +95,7 @@ const suite = await readSuiteBenchmark()
 const countTsrx = async (kind) =>
   (await readdir(path.join(repoRoot, 'test', 'suite', kind))).filter((file) => file.endsWith('.tsrx')).length
 const nativeAddons = (await readdir(path.join(yukuDir, 'dist', 'native'))).filter((file) => file.endsWith('.node'))
-if (nativeAddons.length === 0) throw new Error('@tsrx/yuku has no native addons in dist/native; run bun run build in the repository')
+if (nativeAddons.length === 0) throw new Error('@tsrx/yuku has no native addons in dist/native; reinstall it')
 const suiteFiles = await countTsrx('pass')
 const suiteFailing = await countTsrx('fail')
 const facts = {
