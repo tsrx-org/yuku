@@ -1,0 +1,1 @@
+ok && @try { <b /> } @catch (e) { log(e); <i /> }

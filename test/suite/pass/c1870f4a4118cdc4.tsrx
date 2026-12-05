@@ -1,0 +1,1 @@
+const f = <T extends /* c */ U>(x: T) => x;

@@ -1,0 +1,1 @@
+const f = <T extends 'a' | 'b'>(x: T) => x;

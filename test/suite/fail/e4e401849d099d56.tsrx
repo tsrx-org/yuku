@@ -1,0 +1,1 @@
+function k(q = <T>(y: T) => y): void; function k() {}

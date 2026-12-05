@@ -97,7 +97,7 @@ export const examples = [
   {
     id: 'style',
     label: 'Style element',
-    note: 'A JSXStyleElement keeps its CSS as one JSXText. A CSS tree is next.',
+    note: 'A JSXStyleElement holds a StyleSheet: the CSS as written, and its rules, declarations, and selectors.',
     source: `export function Card({ title }) @{
   <section class="card">
     <h2>{title}</h2>

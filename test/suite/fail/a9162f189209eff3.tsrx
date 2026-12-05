@@ -1,0 +1,1 @@
+const h = <Handler>(async (e) => e.x);

@@ -1,0 +1,1 @@
+function App() @{ <Foo p={<span>< b /></span>} /> }

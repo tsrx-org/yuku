@@ -1,0 +1,1 @@
+function App() @{ <div>{<span>x /> y</span>}</div> }

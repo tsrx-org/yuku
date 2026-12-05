@@ -1,0 +1,1 @@
+const f = <T,>(x = <U,>(z = <string>w) => z) => x;

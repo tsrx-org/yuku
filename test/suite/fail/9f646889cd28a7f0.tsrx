@@ -1,0 +1,1 @@
+class B { constructor(public q = <T>(y: T) => y); constructor() {} }

@@ -1,0 +1,1 @@
+@if (k) {<b><b>@for (const x of xs; key x) {<i />}</b></b>}

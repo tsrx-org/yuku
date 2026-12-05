@@ -1,0 +1,1 @@
+const e = <p>@{user.name}</p>;

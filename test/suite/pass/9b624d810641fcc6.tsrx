@@ -1,0 +1,1 @@
+declare module 'm' { export { c }; const c: number; }

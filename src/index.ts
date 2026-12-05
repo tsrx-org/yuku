@@ -1,38 +1,35 @@
-import { tsrx } from "#module";
-import { parse as parseYuku, type ParseOptions, type ParseResult } from "yuku";
+import { tsrx } from "#core";
 import {
-  Analyzer as YukuAnalyzer,
-  analyze as analyzeYuku,
-  type AnalyzeOptions,
-  type AnalyzerOptions,
-  type Module,
-} from "yuku/analyzer";
+  type Core,
+  parse as parseYuku,
+  print as printYuku,
+  type Node,
+  type ParseOptions,
+  type PrintOptions,
+  type PrintResult,
+  type SourceFile,
+} from "yuku";
 
-export type * from "yuku/types";
-export type { ParseOptions, ParseResult } from "yuku";
-export type * from "yuku/analyzer";
-export type { GenerateOptions, GenerateResult, SourceMap, SourceMapOptions } from "yuku/codegen";
 export type * from "./ast";
-export { BindingFlags } from "yuku/analyzer";
-export { generate } from "./codegen";
 
-type TSRXOptions<T> = Omit<T, "lang" | "wasm">;
+/** The TSRX core, for Yuku APIs that take one, such as `new Project({ core })`. */
+export const core: Core = tsrx;
 
 /**
- * Parses TSRX into an ESTree program, with TSRX's own nodes.
+ * Parses TSRX into an ESTree program with TSRX's own nodes, and with `analyze`, its scopes,
+ * bindings, references, imports, and exports.
  */
-export function parse(source: string, options: TSRXOptions<ParseOptions> = {}): ParseResult {
-  return parseYuku(source, { preserveParens: false, ...options, wasm: tsrx });
+export function parse(
+  source: string | Uint8Array,
+  options: Omit<ParseOptions, "lang" | "core"> = {},
+): SourceFile {
+  return parseYuku(source, { preserveParens: false, ...options, core: tsrx });
 }
 
-/** Parses and analyzes TSRX, with its scopes, bindings, references, imports, and exports. */
-export function analyze(source: string, options: TSRXOptions<AnalyzeOptions> = {}): Module {
-  return analyzeYuku(source, { ...options, wasm: tsrx });
-}
-
-/** Analyzes a project of TSRX files, resolving imports and exports across them. */
-export class Analyzer extends YukuAnalyzer {
-  constructor(options: TSRXOptions<AnalyzerOptions> = {}) {
-    super({ ...options, wasm: tsrx });
-  }
+/** Prints a TSRX file, or any node in one, back to source. */
+export function print(
+  target: SourceFile | Node,
+  options: Omit<PrintOptions, "core"> = {},
+): PrintResult {
+  return printYuku(target, { ...options, core: tsrx });
 }

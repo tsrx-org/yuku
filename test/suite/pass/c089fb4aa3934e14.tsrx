@@ -1,0 +1,1 @@
+declare module 'm' { export { x }; import { x } from 'y'; }

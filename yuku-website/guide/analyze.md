@@ -5,10 +5,11 @@ description: Scopes, bindings, references, imports, and exports for a TSRX file,
 
 # Analyze
 
-`analyze` parses a file and resolves its names with [Yuku's semantic model](https://yuku.fyi/parser/semantic/): scopes, bindings, references, imports, and exports. TSRX's nodes take part like any other: an `@for` declares its item in its own block scope, and a name inside a template resolves to the binding around it.
+`parse` with `analyze: true` also resolves the file's names with [Yuku's semantic model](https://yuku.fyi/javascript/semantic/): scopes, bindings, references, imports, and exports. TSRX's nodes take part like any other: an `@for` declares its item in its own block scope, and a name inside a template resolves to the binding around it.
 
 ```js
-import { analyze } from "@tsrx/yuku";
+import { parse } from "@tsrx/yuku";
+import { BindingFlags } from "yuku";
 
 const source = `export function List({ items }) @{
   <ul>
@@ -18,47 +19,49 @@ const source = `export function List({ items }) @{
   </ul>
 }`;
 
-const module = analyze(source, { path: "List.tsrx" });
+const file = parse(source, { path: "List.tsrx", analyze: true });
 
-module.bindings.map((binding) => binding.name); // ["List", "items", "item"]
+file.bindings.map((binding) => binding.name); // ["List", "items", "item"]
 
-const item = module.bindings.find((binding) => binding.name === "item");
-item.scope.kind;         // "block"
-item.references.length;  // 2, in the key and in <li>
+const item = file.bindings.find((binding) => binding.name === "item");
+item.scope.kind;                   // "block"
+item.references.length;            // 2, in the key and in <li>
+item.has(BindingFlags.Const);      // true
 ```
 
-`analyze` takes `path`, `sourceType`, `preserveParens`, `attachComments`, and `tokens`, and its `diagnostics` already hold the semantic errors. Unlike `parse`, it keeps `ParenthesizedExpression` nodes unless `preserveParens` is `false`, as Yuku's `analyze` does.
+Without `analyze: true`, reading the semantic model throws. `file.reanalyze()` builds it again after you edit the tree.
 
-## What a module holds
+## What a file holds
 
 | Member | Is |
 | --- | --- |
-| `ast`, `comments`, `diagnostics` | The program, as `parse` returns it, and every diagnostic |
-| `rootScope`, `scopes` | The module scope and every scope inside it. `scope.find(name)` looks a name up |
-| `bindings`, `references`, `unresolvedReferences` | Every declared name, every use of one, and the uses that resolve to nothing, such as globals |
-| `imports`, `exports` | The module's records, with their kind, name, and specifier |
-| `bindingOf(node)`, `referenceOf(node)`, `scopeOf(node)` | The semantic fact for a node of `ast` |
-| `walk(visitors)` | A walk whose context knows the scope, binding, and reference at each node |
+| `program`, `comments`, `diagnostics` | The program, every comment, and every diagnostic |
+| `rootScope`, `scopes` | The module scope and every scope. `scope.find(name)` finds a name it declares, and `scope.lookup(name)` resolves one as code there would |
+| `bindings`, `references` | Every declared name, and every use of one. A reference whose `binding` is `null` is a global or undeclared name |
+| `imports`, `exports` | The file's records, with their `kind`, `name`, and `specifier` |
+| `bindingOf(node)`, `referenceOf(node)`, `scopeOf(node)`, `parentOf(node)` | The semantic fact for a node of `program` |
+| `capturesOf(fn)` | The outer bindings a function uses |
 
-A binding has a `name`, `flags`, its `scope`, its `declarations`, and its `references`. Test flags with `binding.has(BindingFlags.Const)`, where `BindingFlags` is exported by `@tsrx/yuku`. The [semantic docs](https://yuku.fyi/parser/semantic/#javascript) on yuku.fyi cover every member.
+A binding has a `name`, `flags`, its `scope`, its `declarations`, and its `references`. Test flags with `binding.has(BindingFlags.Const)`, where `BindingFlags` comes from `yuku`. [Semantic analysis](https://yuku.fyi/javascript/semantic/) on yuku.fyi covers every member.
 
 ## A project
 
-`Analyzer` analyzes a set of files and links their imports and exports, so a reference can be followed to its definition in another file.
+A Yuku `Project` analyzes a set of files and links their imports and exports, so a reference can be followed to its definition in another file. Pass it `core`, the TSRX build of Yuku that `@tsrx/yuku` exports, so it reads `.tsrx` files.
 
 ```js
-import { Analyzer } from "@tsrx/yuku";
+import { core } from "@tsrx/yuku";
+import { Project } from "yuku";
 
-const project = new Analyzer();
-project.setFile("/src/Button.tsrx", `export function Button({ label }) @{ <button>{label}</button> }`);
-const app = project.setFile(
+const project = new Project({ core });
+project.set("/src/Button.tsrx", `export function Button({ label }) @{ <button>{label}</button> }`);
+const app = project.set(
   "/src/App.tsrx",
   `import { Button } from "./Button.tsrx";\nexport function App() @{ <Button label="Save" /> }`,
 );
 
 const definition = app.rootScope.find("Button").definition();
-definition.module.path;   // "/src/Button.tsrx"
+definition.file.path;     // "/src/Button.tsrx"
 definition.binding.name;  // "Button"
 ```
 
-`setFile` replaces a file and `deleteFile` removes one, so an editor or a watcher can keep one `Analyzer` open. `project.diagnostics` has every file's diagnostics, and the imports that do not resolve. Pass `resolve(specifier, importer)` to map specifiers your own way.
+`set` replaces a file and `delete` removes one, so an editor or a watcher can keep one `Project` open. `project.diagnostics` has every file's diagnostics, and the imports that do not resolve. The default resolver follows relative paths as TypeScript does, without adding `.tsrx`, so write the extension in the import, or pass `resolve(specifier, importer)` to map specifiers your own way. [Projects](https://yuku.fyi/javascript/semantic/#projects) on yuku.fyi has the rest.

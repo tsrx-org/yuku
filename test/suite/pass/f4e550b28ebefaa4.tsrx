@@ -1,0 +1,1 @@
+const a = <script>foo();</script>

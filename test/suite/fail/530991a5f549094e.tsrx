@@ -1,0 +1,1 @@
+const f = <A>(a = <B>(b = <C>(c: C) => c) => b) => a;

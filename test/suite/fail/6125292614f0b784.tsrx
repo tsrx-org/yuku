@@ -1,0 +1,1 @@
+const f = <T>(x = <U>(u: U) => u, y = ) => x;

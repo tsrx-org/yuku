@@ -1,0 +1,1 @@
+export const t = { a: <style apply={t.a}>.a {}</style> };

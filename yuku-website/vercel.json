@@ -135,12 +135,22 @@
     },
     {
       "source": "/guide/codegen",
-      "destination": "/guide/generate",
+      "destination": "/guide/print",
       "permanent": true
     },
     {
       "source": "/guide/codegen.md",
-      "destination": "/guide/generate.md",
+      "destination": "/guide/print.md",
+      "permanent": true
+    },
+    {
+      "source": "/guide/generate",
+      "destination": "/guide/print",
+      "permanent": true
+    },
+    {
+      "source": "/guide/generate.md",
+      "destination": "/guide/print.md",
       "permanent": true
     },
     {

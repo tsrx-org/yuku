@@ -1,0 +1,1 @@
+const f = <Value> (value: Value) => value;

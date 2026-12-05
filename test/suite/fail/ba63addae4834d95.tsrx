@@ -1,0 +1,1 @@
+declare function f(q = <T>(y: T) => y, r = null as typeof q): void;

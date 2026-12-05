@@ -1,0 +1,1 @@
+@switch (k) { @case 1: {<i />} }

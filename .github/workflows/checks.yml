@@ -25,23 +25,41 @@ jobs:
         with:
           version: 0.17.0
 
-      - name: Set up Bun 1.3.14
+      - name: Set up Bun 1.4.5
         uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
         with:
-          bun-version: 1.3.14
+          bun-version: 1.4.5
 
       - name: Install
         run: bun install --frozen-lockfile
 
       - name: Check Zig formatting
-        run: zig fmt --check build.zig build.zig.zon src
+        run: zig fmt --check build.zig build.zig.zon src test/parse.zig
 
-      # the tests and the typecheck import the built package by its name
+      # the tests and the typecheck import the built package by its name, and zig build
+      # cross-compiles the native addon of every platform
       - name: Build
         run: bun run build
 
+      - name: Check the package holds the WebAssembly and every native addon
+        run: |
+          npm pack --dry-run --json > pack.json
+          node --input-type=module -e '
+            import { readFileSync } from "node:fs";
+            const [{ files }] = JSON.parse(readFileSync("pack.json", "utf8"));
+            const packed = new Set(files.map((file) => file.path));
+            const addons = [...readFileSync("dist/core/node.js", "utf8").matchAll(/"\.\.\/(native\/[\w-]+\.node)"/g)].map((m) => "dist/" + m[1]);
+            const wanted = ["dist/index.js", "dist/index.d.ts", "dist/wasm.js", "dist/wasm.d.ts", "dist/yuku-tsrx.wasm", "dist/core/workerd.js", ...addons];
+            const missing = wanted.filter((file) => !packed.has(file));
+            if (addons.length !== 6 || missing.length > 0) throw new Error("missing from the package: " + (missing.join(", ") || addons.length + " addons named"));
+            console.log("packed", files.length, "files, with", addons.length, "native addons");
+          '
+
       - name: Typecheck
         run: bun run typecheck
+
+      - name: Test the Zig module
+        run: zig build test
 
       # parses every source of test/suite
       - name: Test
@@ -58,9 +76,11 @@ jobs:
         run: |
           node --version
           node --input-type=module -e '
-            import { parse } from "@tsrx/yuku";
-            const { program, diagnostics } = parse("export const A = () => <p>{x}</p>", { path: "a.tsrx" });
-            if (program.type !== "Program" || diagnostics.length !== 0) throw new Error("did not parse");
+            import { parse, print } from "@tsrx/yuku";
+            const file = parse("export const A = () => @{ <p>{x}</p> }", { path: "a.tsrx", analyze: true });
+            if (file.program.type !== "Program" || file.diagnostics.length !== 0) throw new Error("did not parse");
+            if (file.rootScope.find("A") === null) throw new Error("did not analyze");
+            if (!print(file).code.includes("<p>{x}</p>")) throw new Error("did not print");
             console.log("parsed on", process.version);
           '
 
@@ -83,10 +103,22 @@ jobs:
           node-version: 24
           package-manager-cache: false
 
-      - name: Set up Bun 1.3.14
+      - name: Set up Zig 0.17.0
+        uses: mlugg/setup-zig@d1434d08867e3ee9daa34448df10607b98908d29 # v2.2.1
+        with:
+          version: 0.17.0
+
+      - name: Set up Bun 1.4.5
         uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
         with:
-          bun-version: 1.3.14
+          bun-version: 1.4.5
+
+      # the site links the package at the repository root
+      - name: Build the package
+        working-directory: .
+        run: |
+          bun install --frozen-lockfile
+          bun run build
 
       - name: Install
         run: bun install --frozen-lockfile

@@ -1,0 +1,1 @@
+@switch (v) { @case 1: { <i /> } @default: { <b /> } }

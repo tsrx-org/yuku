@@ -1,7 +1,7 @@
 // The editor behind the home-page panel and /playground. Every output comes from
-// the published @tsrx/yuku running in this tab, through yuku-host.js.
+// @tsrx/yuku running in this tab, through yuku-host.js.
 
-import { analyze, bindingFlags, generate, parse, ready } from './yuku-host.js'
+import { analyze, bindingFlags, parse, print, ready } from './yuku-host.js'
 import { escapeHtml, flagNames, formatMs, plural } from './yuku-shared.js'
 import { highlightedHtml } from './highlight-client.js'
 
@@ -266,7 +266,7 @@ export async function initDemo(panel) {
 
   let current = null
   let generation = 0
-  let generatedFor = null
+  let printedFor = null
   let semanticFor = null
 
   const renderAst = async () => {
@@ -308,17 +308,17 @@ export async function initDemo(panel) {
       '</tbody></table>'
   }
 
-  const renderGenerated = async () => {
-    const node = target('pg-generated')
-    if (!node || !current || generatedFor === current.source) return
+  const renderPrinted = async () => {
+    const node = target('pg-printed')
+    if (!node || !current || printedFor === current.source) return
     const source = current.source
-    generatedFor = source
+    printedFor = source
     let result
     try {
-      result = await generate(current.result.program)
+      result = await print(current.result.file)
     } catch (error) {
-      generatedFor = null
-      node.innerHTML = `<p class="pg-output-error">generate failed: ${escapeHtml(error.message)}</p>`
+      printedFor = null
+      node.innerHTML = `<p class="pg-output-error">print failed: ${escapeHtml(error.message)}</p>`
       return
     }
     if (disposed || current?.source !== source) return
@@ -340,10 +340,10 @@ export async function initDemo(panel) {
     if (!node || !current || semanticFor === current.source) return
     const source = current.source
     semanticFor = source
-    let module
+    let file
     let flags
     try {
-      module = await analyze(source, { path })
+      file = await analyze(source, { path })
       flags = await bindingFlags()
     } catch (error) {
       semanticFor = null
@@ -351,7 +351,7 @@ export async function initDemo(panel) {
       return
     }
     if (disposed || current?.source !== source) return
-    const bindings = module.bindings
+    const bindings = file.bindings
     const shown = Math.min(bindings.length, SEMANTIC_ROWS)
     const bindingRows = bindings.slice(0, shown).map(
       (binding) =>
@@ -360,17 +360,17 @@ export async function initDemo(panel) {
         )}</td><td>${escapeHtml(binding.scope.kind)}</td><td class="num">${binding.declarations.length}</td><td class="num">${binding.references.length}</td></tr>`,
     )
     const modules = [
-      ...module.imports.map(
+      ...file.imports.map(
         (entry) =>
           `<tr><td>import</td><td>${escapeHtml(entry.kind)}</td><td><code>${escapeHtml(entry.name ?? '')}</code></td><td><code>${escapeHtml(entry.specifier)}</code></td></tr>`,
       ),
-      ...module.exports.map(
+      ...file.exports.map(
         (entry) =>
           `<tr><td>export</td><td>${escapeHtml(entry.kind)}</td><td><code>${escapeHtml(entry.name ?? '')}</code></td><td><code>${escapeHtml(entry.specifier ?? '')}</code></td></tr>`,
       ),
     ]
     node.innerHTML =
-      `<p class="pg-note">${plural(module.scopes.length, 'scope')} · ${plural(bindings.length, 'binding')} · ${plural(module.references.length, 'reference')} · ${plural(module.unresolvedReferences.length, 'unresolved reference')} · ${plural(module.imports.length, 'import')} · ${plural(module.exports.length, 'export')}</p>` +
+      `<p class="pg-note">${plural(file.scopes.length, 'scope')} · ${plural(bindings.length, 'binding')} · ${plural(file.references.length, 'reference')} · ${plural(file.references.filter((reference) => reference.binding === null).length, 'unresolved reference')} · ${plural(file.imports.length, 'import')} · ${plural(file.exports.length, 'export')}</p>` +
       (bindingRows.length
         ? '<table class="pg-structure-table"><thead><tr><th>Binding</th><th>Flags</th><th>Scope</th><th class="num">Decls</th><th class="num">Refs</th></tr></thead><tbody>' +
           bindingRows.join('') +
@@ -385,7 +385,7 @@ export async function initDemo(panel) {
   }
 
   const renderTab = (name) => {
-    if (name === 'generated') void renderGenerated()
+    if (name === 'printed') void renderPrinted()
     else if (name === 'semantic') void renderSemantic()
   }
   outputPanel?.addEventListener('click', (event) => {
@@ -407,7 +407,7 @@ export async function initDemo(panel) {
     }
     if (token !== generation || disposed) return
     current = { source: text, result }
-    generatedFor = null
+    printedFor = null
     semanticFor = null
     const errors = result.diagnostics.filter((d) => d.severity === 'error').length
     renderMarkers(text, result.diagnostics)
@@ -424,7 +424,7 @@ export async function initDemo(panel) {
     renderTab(visibleTab())
     clearTimeout(idleTimer)
     idleTimer = setTimeout(() => {
-      void renderGenerated()
+      void renderPrinted()
       void renderSemantic()
     }, 250)
   }

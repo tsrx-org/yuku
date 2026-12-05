@@ -1,0 +1,1 @@
+export const Note = () => <pre>/* {import.meta.env.platform.web} */ @if</pre>;

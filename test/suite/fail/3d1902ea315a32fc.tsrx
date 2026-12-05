@@ -1,0 +1,1 @@
+declare function f(q = <T>(x: T) => x): asserts q;

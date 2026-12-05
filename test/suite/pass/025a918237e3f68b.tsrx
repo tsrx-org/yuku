@@ -1,0 +1,1 @@
+@switch (k) { @default: {} }

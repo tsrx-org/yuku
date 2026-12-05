@@ -1,6 +1,6 @@
 {
   "name": "@tsrx/yuku",
-  "version": "0.8.0",
+  "version": "0.9.0",
   "description": "A fast TSRX parser, analyzer, and code generator, built on Yuku",
   "keywords": [
     "tsrx",
@@ -10,6 +10,7 @@
     "estree",
     "jsx",
     "typescript",
+    "css",
     "yuku",
     "webassembly"
   ],
@@ -28,12 +29,16 @@
   "sideEffects": false,
   "exports": {
     ".": "./dist/index.js",
+    "./wasm": "./dist/wasm.js",
+    "./yuku-tsrx.wasm": "./dist/yuku-tsrx.wasm",
     "./package.json": "./package.json"
   },
   "imports": {
-    "#module": {
-      "workerd": "./dist/module/workerd.js",
-      "default": "./dist/module/inline.js"
+    "#core": {
+      "workerd": "./dist/core/workerd.js",
+      "edge-light": "./dist/core/workerd.js",
+      "node": "./dist/core/node.js",
+      "default": "./dist/core/default.js"
     }
   },
   "files": [
@@ -41,24 +46,24 @@
   ],
   "scripts": {
     "build": "zig build && tsdown",
-    "test": "bun run build && bun test",
+    "test": "bun run build && zig build test && bun test",
     "typecheck": "tsc",
-    "bench": "bun run build && node bench/index.ts",
+    "bench": "node bench/index.ts",
     "sync": "bun test/sync.ts",
     "prepublishOnly": "bun run build"
   },
   "devDependencies": {
-    "@tsrx/core": "0.5.5",
-    "@types/bun": "1.4.3",
-    "tinybench": "6.2.2",
-    "tsdown": "0.23.1",
+    "@tsrx/core": "0.13.0",
+    "@types/bun": "1.4.5",
+    "tinybench": "6.2.5",
+    "tsdown": "0.23.8",
     "typescript": "7.0.2"
   },
   "engines": {
     "node": ">=16.4.0"
   },
   "dependencies": {
-    "yuku": "0.20.1"
+    "yuku": "^0.30.0"
   },
   "publishConfig": {
     "access": "public"

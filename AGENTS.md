@@ -1,6 +1,6 @@
 # Agent instructions
 
-`@tsrx/yuku` is maintained by [Jack Shelton](https://github.com/thejackshelton). Write changes the way Yuku is written: the grammar in Zig (`src/tsrx.zig`), a thin TypeScript layer over one WebAssembly module, no runtime dependency beyond Yuku and yuku-css, short comments only where the code can't say why, and a test in `test/` for every fix. [Yuku's AGENTS.md](https://github.com/yuku-toolchain/yuku/blob/main/AGENTS.md) is the rulebook.
+`@tsrx/yuku` is maintained by [Jack Shelton](https://github.com/thejackshelton). The TSRX dialect comes from [Arshad Yaseen](https://github.com/arshad-yaseen)'s [yuku-tsrx](https://github.com/arshad-yaseen/yuku-tsrx). Write changes the way Yuku is written: the grammar in Zig (`src/tsrx_core.zig` for TSRX, `src/tsrx_css.zig` for the CSS of `<style>`, `src/tsrx_print.zig` for printing both), a thin TypeScript layer (`src/index.ts`, and `src/core/` for the native addons and the WebAssembly), no runtime dependency beyond Yuku, short comments only where the code can't say why, and a test in `test/` for every fix: `test/parse.zig` for the Zig module, `test/*.test.ts` for the package. [Yuku's AGENTS.md](https://github.com/yuku-toolchain/yuku/blob/main/AGENTS.md) is the rulebook.
 
 The tree must match `@tsrx/core`, the official parser: `bun run sync` rebuilds `test/suite` from the TSRX repository at the release of the installed `@tsrx/core`, and every source must parse, or fail, as it does. A change that makes parsing slower needs `bun run bench` numbers before and after, on a quiet machine.
 

@@ -1,0 +1,1 @@
+export const k = <div title="t">{'text'}</div>;

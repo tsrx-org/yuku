@@ -1,0 +1,1 @@
+l: while (ready) { break l; }

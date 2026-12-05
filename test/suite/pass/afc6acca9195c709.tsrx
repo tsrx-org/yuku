@@ -1,0 +1,1 @@
+class A { m<const T, U>(value: T): T { return value; } }

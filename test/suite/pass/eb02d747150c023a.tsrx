@@ -1,0 +1,1 @@
+export const App = () => <div>@for (const item of [<b />]) { <>{item}</> } after</div>;
