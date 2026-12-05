@@ -497,7 +497,7 @@ function translateShellLine(line, pm) {
   const variant = PM_INSTALL_VARIANTS.find((entry) => line.startsWith(entry.npm))
   if (!variant) return line
   const rest = line.slice(variant.npm.length)
-  return pm === 'deno' ? `${variant.deno}${rest.trim()}` : `${variant[pm]}${rest}`
+  return pm === 'deno' ? `${variant.deno}${rest.trim().split(/\s+/).join(' npm:')}` : `${variant[pm]}${rest}`
 }
 
 function pmInstallTabsHtml(npmCommand, groupId) {

@@ -3,10 +3,37 @@
 A fast [TSRX](https://tsrx.dev) parser, analyzer, and printer, built on [Yuku](https://yuku.fyi). Maintained by [Jack Shelton](https://github.com/thejackshelton). The TSRX support is [yuku-tsrx](https://github.com/arshad-yaseen/yuku-tsrx), written by [Arshad Yaseen](https://github.com/arshad-yaseen), the author of Yuku.
 
 ```bash
-npm install @tsrx/yuku
+npm install yuku @tsrx/yuku
 ```
 
 [Documentation](https://yuku.tsrx.dev) · [Playground](https://yuku.tsrx.dev/playground)
+
+## Use it with `yuku`
+
+`@tsrx/yuku` is only the TSRX build of [Yuku](https://yuku.fyi). Install [`yuku`](https://www.npmjs.com/package/yuku) alongside it and import everything else from `yuku` directly. If your project has no `.tsrx` files, use `yuku` alone.
+
+This is all of `@tsrx/yuku`:
+
+| Export | What it is | When you need it |
+| --- | --- | --- |
+| `parse` | Parses TSRX into a Yuku `SourceFile` | Reading a `.tsrx` file |
+| `print` | Prints a TSRX file, or any node in one, back to source | Writing TSRX back out |
+| `core` | The TSRX build of Yuku, a Yuku `Core` | Passing to Yuku APIs that take one, such as `new Project({ core })` |
+| TSRX and CSS node types | `JSXCodeBlock`, `JSXForExpression`, `JSXStyleElement`, `CSSRule`, and the rest | Typing code that reads TSRX nodes |
+| `@tsrx/yuku/wasm` | The TSRX WebAssembly as a base64 string, the same bytes `core` runs | Building your own `Core` with `new Core({ wasm })`, with one copy of the bytes in a bundle |
+| `@tsrx/yuku/yuku-tsrx.wasm` | The WebAssembly file itself | Serving or loading the binary as an asset |
+
+Everything else comes from `yuku`:
+
+| From `yuku` | Docs |
+| --- | --- |
+| `Project`, to analyze many files and follow imports between them | [Projects](https://yuku.fyi/javascript/semantic/#projects) |
+| `walk`, to visit and edit nodes | [Walk and build](https://yuku.fyi/javascript/walk/) |
+| `b`, to build nodes | [Build](https://yuku.fyi/javascript/walk/#build) |
+| `BindingFlags`, to test a binding's kind | [Bindings](https://yuku.fyi/javascript/semantic/#bindings) |
+| `Core`, to run a build of Yuku | [From JavaScript](https://yuku.fyi/parser/dialect/#from-javascript) |
+| The types `SourceFile`, `Binding`, `Reference`, `Scope` | [Semantic analysis](https://yuku.fyi/javascript/semantic/) |
+| The types `ParseOptions` and `PrintOptions` | [Parse options](https://yuku.fyi/javascript/parse/#options) and [Print](https://yuku.fyi/javascript/print/) |
 
 ## Why
 
@@ -40,7 +67,7 @@ file.rootScope.find("List");
 print(file).code;
 ```
 
-`parse` returns a Yuku [`SourceFile`](https://yuku.fyi): an ESTree program with TSRX's own nodes, every comment, and every diagnostic. It never throws: errors are in `diagnostics`, with the `TSRXnnnn` code `@tsrx/core` reports. With `analyze: true` the file also has its scopes, bindings, references, imports, and exports. It takes Yuku's options except `lang` and `core`, and `preserveParens` defaults to `false`, as in `@tsrx/core`.
+`parse` returns a Yuku [`SourceFile`](https://yuku.fyi/javascript/parse/): an ESTree program with TSRX's own nodes, every comment, and every diagnostic. It never throws: errors are in `diagnostics`, with the `TSRXnnnn` code `@tsrx/core` reports. With `analyze: true` the file also has its scopes, bindings, references, imports, and exports. It takes Yuku's options except `lang` and `core`, and `preserveParens` defaults to `false`, as in `@tsrx/core`.
 
 `print` prints a file, or any node in one, back to TSRX, with Yuku's print options. It keeps TypeScript as written.
 
@@ -56,10 +83,6 @@ const app = project.set("/src/App.tsrx", `import { Button } from "./Button.tsrx"
 
 app.rootScope.find("Button")?.definition()?.file.path; // "/src/Button.tsrx"
 ```
-
-`@tsrx/yuku/wasm` default-exports the TSRX WebAssembly as base64, the same bytes `core` runs, for `new Core({ wasm })` from `yuku`; a bundler that imports it with `@tsrx/yuku` keeps one copy.
-
-`@tsrx/yuku/yuku-tsrx.wasm` is the WebAssembly file itself, to serve or load as an asset.
 
 ## Built on Yuku
 

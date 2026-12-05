@@ -73,13 +73,19 @@ export default {
     name: 'Yuku for TSRX',
     text: 'Parse, analyze and print TSRX with the Yuku parser',
     tagline:
-      'A TSRX parser, analyzer, and printer, written in Zig on Yuku, with a native addon for each platform and WebAssembly for the rest. The tree is ESTree, with the node types of @tsrx/core and a CSS tree for every style element.',
+      'The TSRX build of Yuku: <code>parse</code>, <code>print</code>, and <code>core</code>. Install <code>yuku</code> alongside it for <code>Project</code>, <code>walk</code>, and the rest. With no <code>.tsrx</code> files, use <code>yuku</code> alone.',
     actions: [
       { theme: 'brand', text: 'Quick start', link: '/guide/quick-start' },
       { theme: 'alt', text: 'Open the playground', link: '/playground' },
     ],
   },
   features: [
+    {
+      icon: icon('<path d="M12 3v12m0 0-4-4m4 4 4-4"/><path d="M5 17v2a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-2"/>'),
+      title: 'Use it with <a href="https://yuku.fyi">yuku</a>',
+      details:
+        '<code>npm install yuku @tsrx/yuku</code>. <code>@tsrx/yuku</code> is only the TSRX build of Yuku. Import <code>Project</code>, <code>walk</code>, <code>b</code>, <code>BindingFlags</code>, <code>Core</code>, and the types from <code>yuku</code>. <a href="/reference/api">Every export</a>',
+    },
     {
       icon: icon('<path d="M13 2 4.5 13.5H11L9.5 22 19 10h-6.5L13 2Z"/>'),
       title: 'Fast',
@@ -97,12 +103,6 @@ export default {
       title: 'Runs everywhere',
       details:
         'A native addon in Node.js 16.4 or newer, Bun, and Deno on macOS, Linux, and Windows, and WebAssembly in Workers and browsers. <a href="/reference/runtimes">Runtimes</a>',
-    },
-    {
-      icon: icon('<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r="0.5" fill="currentColor"/>'),
-      title: 'Scopes and bindings',
-      details:
-        'Yuku\'s semantic model for TSRX: scopes, bindings, references, imports, and exports, for one file or a whole <code>Project</code>.',
     },
     {
       icon: icon('<path d="M7 20V8m0 0L3.5 11.5M7 8l3.5 3.5M17 4v12m0 0 3.5-3.5M17 16l-3.5-3.5"/>'),
