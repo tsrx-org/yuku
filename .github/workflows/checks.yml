@@ -103,23 +103,12 @@ jobs:
           node-version: 24
           package-manager-cache: false
 
-      - name: Set up Zig 0.17.0
-        uses: mlugg/setup-zig@d1434d08867e3ee9daa34448df10607b98908d29 # v2.2.1
-        with:
-          version: 0.17.0
-
       - name: Set up Bun 1.4.5
         uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
         with:
           bun-version: 1.4.5
 
-      # the site links the package at the repository root
-      - name: Build the package
-        working-directory: .
-        run: |
-          bun install --frozen-lockfile
-          bun run build
-
+      # the published @tsrx/yuku pinned in yuku-website/package.json, as Vercel deploys it
       - name: Install
         run: bun install --frozen-lockfile
 

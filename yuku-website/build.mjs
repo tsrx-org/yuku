@@ -95,7 +95,7 @@ const suite = await readSuiteBenchmark()
 const countTsrx = async (kind) =>
   (await readdir(path.join(repoRoot, 'test', 'suite', kind))).filter((file) => file.endsWith('.tsrx')).length
 const nativeAddons = (await readdir(path.join(yukuDir, 'dist', 'native'))).filter((file) => file.endsWith('.node'))
-if (nativeAddons.length === 0) throw new Error('@tsrx/yuku has no native addons in dist/native; run bun run build in the repository')
+if (nativeAddons.length === 0) throw new Error('@tsrx/yuku has no native addons in dist/native; reinstall it')
 const suiteFiles = await countTsrx('pass')
 const suiteFailing = await countTsrx('fail')
 const facts = {
@@ -497,7 +497,7 @@ function translateShellLine(line, pm) {
   const variant = PM_INSTALL_VARIANTS.find((entry) => line.startsWith(entry.npm))
   if (!variant) return line
   const rest = line.slice(variant.npm.length)
-  return pm === 'deno' ? `${variant.deno}${rest.trim()}` : `${variant[pm]}${rest}`
+  return pm === 'deno' ? `${variant.deno}${rest.trim().split(/\s+/).join(' npm:')}` : `${variant[pm]}${rest}`
 }
 
 function pmInstallTabsHtml(npmCommand, groupId) {

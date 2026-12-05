@@ -5,7 +5,7 @@ description: A native addon in Node.js 16.4 or newer, Bun, and Deno, and WebAsse
 
 # Runtimes
 
-`@tsrx/yuku` carries the parser twice: as a Node-API addon for each of six platforms, and as one WebAssembly module. There are no install scripts and nothing to compile. Node.js, Bun, and Deno load the addon for their platform, and fall back to the WebAssembly if none loads.
+`@tsrx/yuku` carries the parser twice: as a Node-API addon for each of six platforms, and as one WebAssembly module. There are no install scripts and nothing to compile. Node.js, Bun, and Deno load the addon for their platform, and fall back to the WebAssembly if none loads. The package picks the right one by itself, so nothing needs importing or configuring.
 
 | Runtime | |
 | --- | --- |

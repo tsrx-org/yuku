@@ -2,7 +2,8 @@
 #
 # A tag v<version> publishes that version. A manual run is a dry run unless mode is publish and
 # confirm is exactly "PUBLISH <version>". The trusted publisher on npm names this repository and
-# the file name publish.yml, so this file keeps its name.
+# the file name publish.yml, so this file keeps its name. After a tag's publish, the release job
+# creates the GitHub release for the tag from CHANGELOG.md; a dry run creates nothing.
 name: Publish to npm
 
 on:
@@ -191,3 +192,56 @@ jobs:
       - name: Publish
         if: needs.build.outputs.mode == 'publish'
         run: npm publish "./release/tsrx-yuku-$VERSION.tgz" --access public --provenance
+
+  # a tag's publish gets its GitHub release, with the version's CHANGELOG.md section as the notes
+  release:
+    name: release ${{ needs.build.outputs.version }}
+    needs: [build, publish]
+    if: needs.build.outputs.mode == 'publish' && github.event_name == 'push'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    env:
+      VERSION: ${{ needs.build.outputs.version }}
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - name: Check out the tag
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Write the notes from CHANGELOG.md
+        shell: bash
+        run: |
+          set -euo pipefail
+          awk -v v="$VERSION" '
+            /^## / { if (found) exit; if ($2 == v) { found = 1; next } }
+            found { print }
+          ' CHANGELOG.md > notes.md
+          if ! grep -q '[^[:space:]]' notes.md; then
+            echo "CHANGELOG.md has no section for $VERSION" >&2
+            exit 1
+          fi
+          previous=$(awk -v v="$VERSION" '/^## / { if (seen) { print $2; exit } if ($2 == v) seen = 1 }' CHANGELOG.md)
+          if [[ -n "$previous" ]]; then
+            printf '\n**Full changelog**: https://github.com/%s/compare/v%s...v%s\n' "$GH_REPO" "$previous" "$VERSION" >> notes.md
+          fi
+          cat notes.md
+
+      - name: Create or update the release
+        shell: bash
+        run: |
+          set -euo pipefail
+          # a prerelease such as 0.10.0-rc.1 is never the latest release
+          if [[ "$VERSION" == *-* ]]; then
+            flags=(--prerelease --latest=false)
+          else
+            flags=(--prerelease=false --latest)
+          fi
+          if gh release view "v$VERSION" > /dev/null 2>&1; then
+            gh release edit "v$VERSION" --title "v$VERSION" --notes-file notes.md "${flags[@]}"
+          else
+            gh release create "v$VERSION" --verify-tag --title "v$VERSION" --notes-file notes.md "${flags[@]}"
+          fi

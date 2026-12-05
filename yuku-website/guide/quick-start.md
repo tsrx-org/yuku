@@ -1,6 +1,6 @@
 ---
 title: Quick start
-description: Install @tsrx/yuku, parse a component, find a binding, and print it back.
+description: Install yuku and @tsrx/yuku, parse a component, find a binding, and print it back.
 ---
 
 # Quick start
@@ -11,8 +11,10 @@ description: Install @tsrx/yuku, parse a component, find a binding, and print it
 
 <!-- pm-install -->
 ```sh
-npm install @tsrx/yuku
+npm install yuku @tsrx/yuku
 ```
+
+Install `yuku` alongside `@tsrx/yuku`. `@tsrx/yuku` is only the TSRX build of Yuku: `parse`, `print`, and `core`. Everything else, such as `Project`, `walk`, `b`, `BindingFlags`, and the types, comes from `yuku`, so import it from there. If your project has no `.tsrx` files, use `yuku` alone. [API](/reference/api) lists both.
 
 It runs a native addon in Node.js 16.4 or newer, Bun, and Deno on macOS, Linux, and Windows, and WebAssembly in Workers, browsers, and everywhere else. The addons and the WebAssembly are all in the package, so there is nothing to compile. See [Runtimes](/reference/runtimes).
 
