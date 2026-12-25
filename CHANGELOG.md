@@ -1,5 +1,21 @@
 # Changelog
 
+## 0.10.0
+
+`yuku` is now an exact dependency, `0.30.0`, the version the addon is built from. It was `^0.30.0`. Yuku's JavaScript reads the addon's memory by position, so a version with another layout reads trees wrongly, with no error. What `parse` and `print` return is unchanged.
+
+### Upgrading
+
+If `yuku` is in your own dependencies, set it to the same exact version:
+
+```sh
+npm install -E yuku@0.30.0 @tsrx/yuku@0.10.0
+```
+
+With any other version, such as 0.30.2 or 0.31.0, your project gets two copies of `yuku`. `walk` then skips what is inside TSRX's nodes, with no error, and `print` from `yuku` throws on a file from `@tsrx/yuku`.
+
+If you install only `@tsrx/yuku`, there is nothing to change.
+
 ## 0.9.0
 
 `@tsrx/yuku` is now built from [Arshad Yaseen](https://github.com/arshad-yaseen)'s [yuku-tsrx](https://github.com/arshad-yaseen/yuku-tsrx), on Yuku 0.30. The 0.8.0 implementation is gone.
