@@ -3,7 +3,7 @@
 A fast [TSRX](https://tsrx.dev) parser, analyzer, and printer, built on [Yuku](https://yuku.fyi). Maintained by [Jack Shelton](https://github.com/thejackshelton). The TSRX support is [yuku-tsrx](https://github.com/arshad-yaseen/yuku-tsrx), written by [Arshad Yaseen](https://github.com/arshad-yaseen), the author of Yuku.
 
 ```bash
-npm install yuku @tsrx/yuku
+npm install -E yuku@0.30.0 @tsrx/yuku
 ```
 
 [Documentation](https://yuku.tsrx.dev) · [Playground](https://yuku.tsrx.dev/playground)
@@ -11,6 +11,8 @@ npm install yuku @tsrx/yuku
 ## Use it with `yuku`
 
 `@tsrx/yuku` is only the TSRX build of [Yuku](https://yuku.fyi). Install [`yuku`](https://www.npmjs.com/package/yuku) alongside it and import everything else from `yuku` directly. If your project has no `.tsrx` files, use `yuku` alone.
+
+Install exactly this version of `yuku`, the one `@tsrx/yuku` is built from, and update the two together. With another version, your project can end up with two copies of Yuku: `walk` skips what is inside TSRX's nodes, `print` rejects the other copy's files, and a `Project` can read a file wrongly.
 
 This is all of `@tsrx/yuku`:
 

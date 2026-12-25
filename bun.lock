@@ -5,7 +5,7 @@
     "": {
       "name": "@tsrx/yuku",
       "dependencies": {
-        "yuku": "^0.30.0",
+        "yuku": "0.30.0",
       },
       "devDependencies": {
         "@tsrx/core": "0.13.0",

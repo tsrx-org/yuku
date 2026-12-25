@@ -77,7 +77,7 @@ The CSS of a `<style>` is parsed in the same pass, into the nodes `@tsrx/core` b
 
 ## Walk the tree
 
-`walk` from [`yuku`](https://yuku.fyi/javascript/walk/) visits TSRX and CSS nodes by their fields, like any other, and its visitors can name their types. `yuku` is a dependency of `@tsrx/yuku`; add it to your own to import it.
+`walk` from [`yuku`](https://yuku.fyi/javascript/walk/) visits TSRX and CSS nodes by their fields, like any other, and its visitors can name their types. `yuku` is a dependency of `@tsrx/yuku`; add the same version to your own to import it.
 
 ```js
 import { parse } from "@tsrx/yuku";
