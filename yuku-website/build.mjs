@@ -100,6 +100,7 @@ const suiteFiles = await countTsrx('pass')
 const suiteFailing = await countTsrx('fail')
 const facts = {
   version: yukuVersion,
+  yuku: JSON.parse(await readFile(path.join(docsDir, 'node_modules', 'yuku', 'package.json'), 'utf8')).version,
   suiteSpeedup: suite.speedup.toFixed(1),
   suiteYuku: `${suite.yuku.microseconds} µs`,
   suiteCore: `${suite.core.microseconds} µs`,
@@ -497,7 +498,10 @@ function translateShellLine(line, pm) {
   const variant = PM_INSTALL_VARIANTS.find((entry) => line.startsWith(entry.npm))
   if (!variant) return line
   const rest = line.slice(variant.npm.length)
-  return pm === 'deno' ? `${variant.deno}${rest.trim().split(/\s+/).join(' npm:')}` : `${variant[pm]}${rest}`
+  // deno saves an exact version as it is written, with no flag
+  return pm === 'deno'
+    ? `${variant.deno}${rest.replace(' -E ', ' ').trim().split(/\s+/).join(' npm:')}`
+    : `${variant[pm]}${rest}`
 }
 
 function pmInstallTabsHtml(npmCommand, groupId) {

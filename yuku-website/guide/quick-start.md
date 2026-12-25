@@ -11,10 +11,12 @@ description: Install yuku and @tsrx/yuku, parse a component, find a binding, and
 
 <!-- pm-install -->
 ```sh
-npm install yuku @tsrx/yuku
+npm install -E yuku@{{yuku}} @tsrx/yuku
 ```
 
 Install `yuku` alongside `@tsrx/yuku`. `@tsrx/yuku` is only the TSRX build of Yuku: `parse`, `print`, and `core`. Everything else, such as `Project`, `walk`, `b`, `BindingFlags`, and the types, comes from `yuku`, so import it from there. If your project has no `.tsrx` files, use `yuku` alone. [API](/reference/api) lists both.
+
+Install exactly this version of `yuku`, the one `@tsrx/yuku` is built from, and update the two together. With another version, your project can end up with two copies of Yuku: `walk` skips what is inside TSRX's nodes, `print` rejects the other copy's files, and a `Project` can read a file wrongly.
 
 It runs a native addon in Node.js 16.4 or newer, Bun, and Deno on macOS, Linux, and Windows, and WebAssembly in Workers, browsers, and everywhere else. The addons and the WebAssembly are all in the package, so there is nothing to compile. See [Runtimes](/reference/runtimes).
 

@@ -9,8 +9,10 @@ description: Every export of @tsrx/yuku, with its signature and the TSRX and CSS
 
 <!-- pm-install -->
 ```sh
-npm install yuku @tsrx/yuku
+npm install -E yuku@{{yuku}} @tsrx/yuku
 ```
+
+Install exactly this version of `yuku`, the one `@tsrx/yuku` is built from, and update the two together. With another version, your project can end up with two copies of Yuku: `walk` skips what is inside TSRX's nodes, `print` rejects the other copy's files, and a `Project` can read a file wrongly.
 
 ## @tsrx/yuku
 

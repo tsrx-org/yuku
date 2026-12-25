@@ -84,7 +84,7 @@ export default {
       icon: icon('<path d="M12 3v12m0 0-4-4m4 4 4-4"/><path d="M5 17v2a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-2"/>'),
       title: 'Use it with <a href="https://yuku.fyi">yuku</a>',
       details:
-        '<code>npm install yuku @tsrx/yuku</code>. <code>@tsrx/yuku</code> is only the TSRX build of Yuku. Import <code>Project</code>, <code>walk</code>, <code>b</code>, <code>BindingFlags</code>, <code>Core</code>, and the types from <code>yuku</code>. <a href="/reference/api">Every export</a>',
+        '<code>npm install -E yuku@{{yuku}} @tsrx/yuku</code>. <code>@tsrx/yuku</code> is only the TSRX build of Yuku. Import <code>Project</code>, <code>walk</code>, <code>b</code>, <code>BindingFlags</code>, <code>Core</code>, and the types from <code>yuku</code>. <a href="/reference/api">Every export</a>',
     },
     {
       icon: icon('<path d="M13 2 4.5 13.5H11L9.5 22 19 10h-6.5L13 2Z"/>'),
