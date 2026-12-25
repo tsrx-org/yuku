@@ -1,6 +1,6 @@
 {
   "name": "@tsrx/yuku",
-  "version": "0.9.0",
+  "version": "0.10.0",
   "description": "A fast TSRX parser, analyzer, and code generator, built on Yuku",
   "keywords": [
     "tsrx",
